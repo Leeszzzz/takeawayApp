@@ -1,0 +1,38 @@
+# ===================== 依赖 / 构建产物 =====================
+# 前端 (Vue + Vite / Node)
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# 后端 (Python / FastAPI)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.sqlite3
+*.db
+
+# ===================== 环境变量 / 密钥 =====================
+.env
+.env.*
+!.env.example
+
+# ===================== 日志 =====================
+*.log
+logs/
+
+# ===================== 编辑器 / IDE =====================
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ===================== 系统文件 =====================
+.DS_Store
+Thumbs.db
