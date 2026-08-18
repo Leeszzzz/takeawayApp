@@ -7,6 +7,9 @@ class DishService:
     def get_dish_all(self):
         return self.repo.get_dish_all()
 
+    def get_dish_by_id(self,dish_id):
+        return self.repo.get_dish_by_id(dish_id)
+
     def get_dish_by_merchant_id(self,merchant_id):
         return self.repo.get_dish_by_merchant_id(merchant_id)
 

@@ -4,9 +4,9 @@
       <router-view/>
     </div>
     <div class="nav">
-      <router-link class="navContent" to="/main/home" >主页</router-link>
-      <router-link class="navContent" to="/main/groupShop" >AI助手</router-link>
-      <router-link class="navContent" to="/main/user" >我的</router-link>
+      <router-link class="navContent" :to="{name:'homePage'}" >主页</router-link>
+      <router-link class="navContent" :to="{name:'agentPage'}" >AI助手</router-link>
+      <router-link class="navContent" :to="{name:'userPage'}" >我的</router-link>
     </div>
   </div>
 </template>

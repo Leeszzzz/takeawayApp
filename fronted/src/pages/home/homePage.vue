@@ -10,7 +10,7 @@
       </div>
     </div>
     <div class="dishes">
-      <div class="dish" v-for="(dish,i) in dishes" :key="i">
+      <div class="dish" v-for="(dish,i) in dishes" :key="i" @click="toDish(dish)">
         <img class="dishImg" :src="'/images'+dish.image" alt=""/>
         <p class="dishName">{{ dish.name }}</p>
       </div>
@@ -21,7 +21,9 @@
 <script setup>
 import {ref, onMounted} from 'vue';
 import axios from 'axios'
+import {useRoute, useRouter} from 'vue-router'
 
+const router = useRouter()
 const searchContent = ref();
 const dishes = ref([]);
 const classifications = ref([])
@@ -48,6 +50,12 @@ function search() {
   })
 }
 
+function toDish(dish){
+  router.push({
+    name:"dishPage",
+    query:{dish_id:dish.id}
+  })
+}
 </script>
 
 

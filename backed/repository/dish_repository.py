@@ -11,6 +11,13 @@ class DishRepository:
         dishes = cursor.fetchall()
         return dishes
 
+    def get_dish_by_id(self,dish_id):
+        sql = "SELECT * FROM dish WHERE id = %s"
+        cursor = self.db.cursor()
+        cursor.execute(sql, [dish_id])
+        dish = cursor.fetchall()
+        return dish
+
     def get_dish_by_merchant_id(self, merchant_id):
         sql = "SELECT * FROM dish WHERE merchant_id = %s"
         cursor = self.db.cursor()
