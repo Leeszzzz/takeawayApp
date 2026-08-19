@@ -5,8 +5,8 @@
     <div class="dishPrice">{{dish.price+"￥"}}</div>
     <div class="dishInfo">{{dish.info}}</div>
     <div class="btnContainer">
-      <button class="orderBtn">订单</button>
-      <button class="addBtn">加入购物车</button>
+      <button class="orderBtn" @click="orderBtn(dish)">订单</button>
+      <button class="addBtn" @click="addBtn(dish)">加入购物车</button>
     </div>
   </div>
 </template>
@@ -28,6 +28,14 @@ onMounted(() => {
     dish.value = res.data[0];
   })
 })
+
+function orderBtn(dish) {
+
+}
+
+function addBtn(dish) {
+  
+}
 </script>
 
 <style scoped>
