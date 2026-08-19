@@ -6,13 +6,13 @@ class MerchantRepository:
 
     def get_merchant_all(self):
         cursor = self.db.cursor()
-        cursor.execute("SELECT code,status,name,address,phone,avatar FROM merchant")
+        cursor.execute("SELECT * FROM merchant")
         merchants = cursor.fetchall()
         return merchants
 
-    def get_merchant_by_code(self,code):
-        sql = "SELECT code,status,name,address,phone,avatar FROM merchant WHERE code = %s"
+    def get_merchant_by_merchant_id(self,merchant_id):
+        sql = "SELECT * FROM merchant WHERE id = %s"
         cursor = self.db.cursor()
-        cursor.execute(sql, [code])
+        cursor.execute(sql, [merchant_id])
         merchant = cursor.fetchone()
         return merchant

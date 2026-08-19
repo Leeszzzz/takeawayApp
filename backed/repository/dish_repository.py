@@ -40,7 +40,7 @@ class DishRepository:
         return dishes
 
     def get_dishes_random(self):
-        sql = "SELECT * FROM dish LIMIT 20"
+        sql = "SELECT * FROM dish ORDER BY RAND() LIMIT 20"
         cursor = self.db.cursor()
         cursor.execute(sql)
         dishes = cursor.fetchall()

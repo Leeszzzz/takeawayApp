@@ -7,6 +7,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     proxy: {
+      '/order': { target: 'http://localhost:8000', changeOrigin: true },
       '/dish': { target: 'http://localhost:8000', changeOrigin: true },
       '/merchant': { target: 'http://localhost:8000', changeOrigin: true },
       '/classification': { target: 'http://localhost:8000', changeOrigin: true },

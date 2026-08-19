@@ -8,6 +8,6 @@ user_service = UserService()
 def get_user_all():
     return user_service.get_user_all()
 
-@router.get("/code")
-def get_user_by_code(code):
-    return user_service.get_user_by_code(code)
+@router.get("/{user_id}")
+def get_user_by_code(user_id):
+    return user_service.get_user_by_user_id(user_id)

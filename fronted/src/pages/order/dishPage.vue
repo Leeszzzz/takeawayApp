@@ -20,7 +20,7 @@ const route = useRoute();
 const dish = ref()
 
 onMounted(() => {
-  axios.get("/dish/dish_info", {
+  axios.get("/dish", {
     params: {
       dish_id: route.query.dish_id
     }
@@ -34,7 +34,7 @@ function orderBtn(dish) {
 }
 
 function addBtn(dish) {
-  
+
 }
 </script>
 

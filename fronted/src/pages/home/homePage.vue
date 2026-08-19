@@ -10,7 +10,7 @@
       </div>
     </div>
     <div class="dishes">
-      <div class="dish" v-for="(dish,i) in dishes" :key="i" @click="toDish(dish)">
+      <div class="dish" v-for="(dish,i) in dishes" :key="i" @click="toMenu(dish)">
         <img class="dishImg" :src="'/images'+dish.image" alt=""/>
         <p class="dishName">{{ dish.name }}</p>
       </div>
@@ -21,7 +21,7 @@
 <script setup>
 import {ref, onMounted} from 'vue';
 import axios from 'axios'
-import {useRoute, useRouter} from 'vue-router'
+import {useRouter} from 'vue-router'
 
 const router = useRouter()
 const searchContent = ref();
@@ -32,28 +32,20 @@ onMounted(() => {
       axios.get("/dish").then((res) => {
         dishes.value = res.data;
       })
-      axios.get("/classification/classifications").then((res) => {
+      axios.get("/classification").then((res) => {
         classifications.value = res.data;
       })
     }
 )
 
 function search() {
-  axios.post("/dish/merchant_code", null, {
-    params: {
-      merchant_code: searchContent.value,
-    }
-  }).then(res => {
-    const dishes = res.data
-    console.log(dishes)
-    dishes.forEach(dish => console.log(dish.name))
-  })
+
 }
 
-function toDish(dish){
+function toMenu(dish){
   router.push({
-    name:"dishPage",
-    query:{dish_id:dish.id}
+    name:"menuPage",
+    query:{merchant_id:dish.merchant_id}
   })
 }
 </script>
