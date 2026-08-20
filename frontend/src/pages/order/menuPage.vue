@@ -1,8 +1,11 @@
 <template>
   <div class="background">
     <div class="top-bar">
+      <div class="top-bar-left">
+        <button class="backBtn" @click="backBtn">←</button>
+      </div>
       <div class="top-bar-right" v-if="merchantInfo">
-        <div class="merchantName">{{ merchantInfo.name}}</div>
+        <div class="merchantName">{{ merchantInfo.name }}</div>
         <div class="merchantAddress">{{ merchantInfo.address }}</div>
       </div>
     </div>
@@ -22,26 +25,39 @@
              :key="i">
           <img class="dishImage"
                :src="'/images'+dish.image"
-               alt="">
+               alt=""
+               @click="toDish(dish.id)">
           <div class="dishInfo">
-            <div class="dishName">{{ dish.name }}</div>
-            <div class="dishPrice">{{ dish.price }}￥</div>
+            <div class="dishName" @click="toDish(dish.id)">{{ dish.name }}</div>
+            <div class="dishPrice" @click="toDish(dish.id)">{{ dish.price }}￥</div>
+            <div class="count">
+              <button class="countBtn" @click="countDecrease(dish.id)">-</button>
+              <p class="countNumber">{{ items.find(item => item.dish_id === dish.id)?.number || 0 }}</p>
+              <button class="countBtn" @click="countAdd(dish.id)">+</button>
+            </div>
           </div>
         </div>
       </div>
+    </div>
+    <div class="bottom-bar">
+      <div class="total-price">{{ sumPrice(items) || 0 }}￥</div>
+      <button class="submitBtn" @click="submit">去结算</button>
     </div>
   </div>
 </template>
 
 <script setup>
 import {onMounted, ref} from 'vue'
-import {useRoute} from 'vue-router'
+import {useRoute, useRouter} from 'vue-router'
 import axios from "axios";
 
 const route = useRoute();
+const router = useRouter();
 const dishes = ref()
 const insightDishes = ref()
 const merchantInfo = ref()
+const totalPrice = ref(0.00)
+const items = ref([])
 
 onMounted(() => {
   axios.get(`/dish/merchant/${route.query.merchant_id}`).then(res => {
@@ -51,9 +67,17 @@ onMounted(() => {
     }
   })
   axios.get(`/merchant/${route.query.merchant_id}`).then(res => {
-      merchantInfo.value = res.data
+    merchantInfo.value = res.data
   })
 })
+
+function sumPrice(items){
+  let sum = 0.00
+  items.forEach(item => {
+    sum = sum + dishes.value.find(dish => dish.id === item.dish_id).price * item.number
+  })
+  return sum
+}
 
 function changeType(dishType) {
   if (!dishType) {
@@ -63,6 +87,42 @@ function changeType(dishType) {
       return dish.type === dishType
     })
   }
+}
+
+function countDecrease(dish_id) {
+  let item = items.value.find(item => item.dish_id === dish_id)
+  if (item && (item.number > 0)) {
+    item.number = item.number - 1
+  }
+}
+
+function countAdd(dish_id) {
+  let item = items.value.find(item => item.dish_id === dish_id)
+  if (item) {
+    item.number = item.number + 1
+  } else {
+    items.value.push({
+      dish_id: dish_id,
+      number: 0
+    })
+  }
+}
+
+function submit() {
+
+}
+
+function toDish(dish_id) {
+  router.push({
+    name: "dishPage",
+    query: {
+      dish_id: dish_id,
+    }
+  })
+}
+
+function backBtn() {
+  router.back()
 }
 </script>
 
@@ -78,6 +138,35 @@ function changeType(dishType) {
 .top-bar {
   height: 80px;
   background-color: #ff9100;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.top-bar-left {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+}
+
+.top-bar-right {
+  display: flex;
+  flex-direction: column;
+  flex: 5;
+}
+
+.backBtn {
+  background-color: #ff4d00;
+  height: 80%;
+  aspect-ratio: 1 / 1;
+  border: none;
+  border-radius: 100px;
+  margin: 10px;
+  font-size: 30px;
+  color: #fff;
 }
 
 .menu {
@@ -140,6 +229,26 @@ function changeType(dishType) {
   color: red;
 }
 
+.count {
+  display: flex;
+  flex-direction: row;
+  height: 20px;
+  gap: 10px;
+  align-items: center;
+}
+
+.countBtn {
+  height: 20px;
+  aspect-ratio: 1 / 1;
+  border-radius: 20px;
+  border: none;
+}
+
+.countNumber {
+  height: 20px;
+  text-align: center;
+}
+
 .merchantName {
   font-size: 30px;
   font-weight: bold;
@@ -149,5 +258,35 @@ function changeType(dishType) {
 .merchantAddress {
   font-size: 15px;
   margin: 5px;
+}
+
+.bottom-bar {
+  height: 10vh;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: #ffa600;
+}
+
+.total-price {
+  flex: 1;
+  height: 100%;
+  font-size: 40px;
+  font-weight: bold;
+  text-align: center;
+  align-content: center;
+  color: red;
+}
+
+.submitBtn {
+  height: 70%;
+  width: 100px;
+  margin-right: 20px;
+  background-color: #ff6a00;
+  border-radius: 20px;
+  border: none;
+  font-size: 20px;
+  font-weight: bold;
+  color: white;
 }
 </style>

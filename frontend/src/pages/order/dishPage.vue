@@ -1,5 +1,8 @@
 <template>
   <div v-if="dish" class="background">
+    <div class="backContent">
+      <button class="backBtn" @click="backBtn">⬅</button>
+    </div>
     <img class="dishImg" :src="'/images'+dish.image" alt=""/>
     <div class="dishName">{{dish.name}}</div>
     <div class="dishPrice">{{dish.price+"￥"}}</div>
@@ -12,11 +15,12 @@
 </template>
 
 <script setup>
-import {useRoute} from "vue-router";
+import {useRoute,useRouter} from "vue-router";
 import {onMounted, ref} from "vue";
 import axios from "axios";
 
 const route = useRoute();
+const router = useRouter();
 const dish = ref()
 
 onMounted(() => {
@@ -28,6 +32,10 @@ onMounted(() => {
     dish.value = res.data[0];
   })
 })
+
+function backBtn() {
+  router.back()
+}
 
 function orderBtn(dish) {
 
@@ -47,6 +55,23 @@ function addBtn(dish) {
   flex-direction: column;
   background-color: #ffbb00;
   align-items: center;
+}
+
+.backContent {
+  position: absolute;
+  top:10px;
+  left:20px;
+}
+
+.backBtn {
+  background-color: #ff4d00;
+  height: 50px;
+  aspect-ratio: 1 / 1;
+  border: none;
+  border-radius: 100px;
+  margin: 10px;
+  font-size: 30px;
+  color: #fff;
 }
 
 .dishImg {
