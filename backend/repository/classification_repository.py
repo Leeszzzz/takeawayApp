@@ -1,12 +1,7 @@
-from .db import get_db
+from sqlalchemy.orm import Session
+from model.classification import Classification
 
 class ClassificationRepository:
-    def __init__(self):
-        self.db = get_db()
 
-    def get_classifications(self):
-        cursor = self.db.cursor()
-        sql = "SELECT * FROM classification"
-        cursor.execute(sql)
-        classifications = cursor.fetchall()
-        return classifications
+    def get_classifications(self,db:Session):
+        return db.query(Classification).all()

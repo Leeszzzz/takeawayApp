@@ -1,15 +1,10 @@
-from .db import get_db
+from sqlalchemy.orm import Session
+from model.dish import Dish
 
 class DishRepository:
-    def __init__(self):
-        self.db = get_db()
 
-    def get_dish_all(self):
-        sql = "SELECT * FROM dish"
-        cursor = self.db.cursor()
-        cursor.execute(sql)
-        dishes = cursor.fetchall()
-        return dishes
+    def get_dish_all(self,db:Session):
+        return db.query(Dish).all()
 
     def get_dish_by_id(self,dish_id):
         sql = "SELECT * FROM dish WHERE id = %s"

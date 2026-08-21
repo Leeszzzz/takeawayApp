@@ -1,4 +1,4 @@
-from .db import get_db
+from core.db import get_db
 
 class OrderInfoRepository:
     def __init__(self):

@@ -1,11 +1,12 @@
-from repository.dish_repository import *
+from repository.dish_repository import DishRepository
+from sqlalchemy.orm import Session
 
 class DishService:
     def __init__(self):
         self.repo = DishRepository()
 
-    def get_dish_all(self):
-        return self.repo.get_dish_all()
+    def get_dish_all(self,db:Session):
+        return self.repo.get_dish_all(db)
 
     def get_dish_by_id(self,dish_id):
         return self.repo.get_dish_by_id(dish_id)

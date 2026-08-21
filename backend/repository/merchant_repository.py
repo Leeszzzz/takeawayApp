@@ -1,4 +1,4 @@
-from .db import get_db
+from core.db import get_db
 
 class MerchantRepository:
     def __init__(self):
