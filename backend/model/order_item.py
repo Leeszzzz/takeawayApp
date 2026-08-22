@@ -6,6 +6,6 @@ class OrderItem(Base):
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     order_id = Column(BigInteger)
     dish_id = Column(BigInteger)
-    dish_name = Column(String(20))
-    dish_price = Column(DECIMAL(10,2))
+    dish_name = Column(String(20),nullable=True)
+    dish_price = Column(DECIMAL(10,2),nullable=True)
     number = Column(Integer)

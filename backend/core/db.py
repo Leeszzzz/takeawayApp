@@ -20,12 +20,3 @@ def get_db():
         yield db
     finally:
         db.close()
-
-    # return pymysql.connect(
-    #     host='localhost',
-    #     port=3306,
-    #     user='root',
-    #     password='123123123',
-    #     database='takeaway_db',
-    #     cursorclass=DictCursor
-    # )

@@ -31,8 +31,8 @@
             <div class="dishName" @click="toDish(dish.id)">{{ dish.name }}</div>
             <div class="dishPrice" @click="toDish(dish.id)">{{ dish.price }}￥</div>
             <div class="count">
-              <button class="countBtn" @click="countDecrease(dish.id)">-</button>
-              <p class="countNumber">{{ items.find(item => item.dish_id === dish.id)?.number || 0 }}</p>
+              <button class="countBtn" @click="countSub(dish.id)">-</button>
+              <p class="countNumber">{{ items?.find(item => item.dish_id === dish.id)?.number || 0 }}</p>
               <button class="countBtn" @click="countAdd(dish.id)">+</button>
             </div>
           </div>
@@ -57,7 +57,10 @@ const dishes = ref()
 const insightDishes = ref()
 const merchantInfo = ref()
 const totalPrice = ref(0.00)
+const order = ref()
 const items = ref([])
+
+const user_id = 2
 
 onMounted(() => {
   axios.get(`/dish/merchant/${route.query.merchant_id}`).then(res => {
@@ -65,13 +68,23 @@ onMounted(() => {
       dishes.value = res.data
       insightDishes.value = res.data
     }
-  })
-  axios.get(`/merchant/${route.query.merchant_id}`).then(res => {
+    return axios.get(`/merchant/${route.query.merchant_id}`)
+  }).then(res => {
     merchantInfo.value = res.data
+    return axios.post(`/order/order-by-user-merchant`, {
+      user_id: user_id,
+      merchant_id: merchantInfo.value.id
+    })
+  }).then(res => {
+    order.value = res.data
+    return axios.get(`/order/${order.value.id}/item`)
+  }).then(res => {
+    items.value = res.data
   })
+
 })
 
-function sumPrice(items){
+function sumPrice(items) {
   let sum = 0.00
   items.forEach(item => {
     sum = sum + dishes.value.find(dish => dish.id === item.dish_id).price * item.number
@@ -89,23 +102,25 @@ function changeType(dishType) {
   }
 }
 
-function countDecrease(dish_id) {
-  let item = items.value.find(item => item.dish_id === dish_id)
-  if (item && (item.number > 0)) {
-    item.number = item.number - 1
-  }
-}
 
 function countAdd(dish_id) {
-  let item = items.value.find(item => item.dish_id === dish_id)
-  if (item) {
-    item.number = item.number + 1
-  } else {
-    items.value.push({
-      dish_id: dish_id,
-      number: 0
-    })
-  }
+  axios.post(`/order/item/add`, {
+    user_id: user_id,
+    merchant_id: merchantInfo.value.id,
+    dish_id: dish_id
+  }).then(res => {
+    items.value = res.data
+  })
+}
+
+function countSub(dish_id) {
+  axios.post(`/order/item/sub`, {
+    user_id: user_id,
+    merchant_id: merchantInfo.value.id,
+    dish_id: dish_id
+  }).then(res => {
+    items.value = res.data
+  })
 }
 
 function submit() {

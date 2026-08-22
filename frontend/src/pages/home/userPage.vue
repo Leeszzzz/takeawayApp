@@ -1,14 +1,17 @@
 <template>
   <div class="mainContent">
-    <div class="userInfos">
+    <div v-if="userInfo" class="userInfos">
       <div class="avatarContainer">
-        <img class="avatar" src="../../../public/favicon.svg" alt=""/>
+        <img class="avatar" :src="'/images'+userInfo.avatar" alt=""/>
       </div>
       <div class="infosContainer">
-        <div class="info">昵称：{{}}</div>
-        <div class="info">ID：{{}}</div>
-        <div class="info">电话：{{}}</div>
+        <div class="info">昵称：{{ userInfo.name }}</div>
+        <div class="info">ID：{{ userInfo.code }}</div>
+        <div class="info">电话：{{ userInfo.phone }}</div>
       </div>
+    </div>
+    <div v-else class="beforeLogin">
+      未登录
     </div>
     <div class="settings">
       <div class="setting">收货地址</div>
@@ -19,6 +22,9 @@
 </template>
 
 <script setup>
+import {ref} from "vue";
+
+const userInfo = ref(null)
 
 </script>
 

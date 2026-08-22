@@ -7,6 +7,7 @@ from api.user import router as user_router
 from api.merchant import router as merchant_router
 from api.dish import router as dish_router
 from api.classification import router as classification_router
+from api.order import router as order_router
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
@@ -22,6 +23,7 @@ app.include_router(user_router)
 app.include_router(merchant_router)
 app.include_router(dish_router)
 app.include_router(classification_router)
+app.include_router(order_router)
 @app.get("/")
 def read_root():
     return {"version": "1.0"}
