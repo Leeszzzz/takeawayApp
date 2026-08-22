@@ -1,19 +1,9 @@
-from core.db import get_db
+from model.user import User
 
 class UserRepository:
-    def __init__(self):
-        self.db = get_db()
 
-    def get_all_users(self):
-        sql = "SELECT code,name,address,phone,avatar FROM user"
-        cursor = self.db.cursor()
-        cursor.execute(sql)
-        users = cursor.fetchall()
-        return users
+    def get_all_users(self,db):
+        return db.query(User).all()
 
-    def get_user_by_user_id(self,user_id):
-        sql = "SELECT code,name,address,phone,avatar FROM user WHERE code = %s"
-        cursor = self.db.cursor()
-        cursor.execute(sql, [user_id])
-        user = cursor.fetchone()
-        return user
+    def get_user_by_user_id(self,user_id,db):
+        return db.query(User).filter(User.id == user_id).first()
