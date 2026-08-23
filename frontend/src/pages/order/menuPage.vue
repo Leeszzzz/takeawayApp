@@ -56,7 +56,6 @@ const router = useRouter();
 const dishes = ref()
 const insightDishes = ref()
 const merchantInfo = ref()
-const totalPrice = ref(0.00)
 const order = ref()
 const items = ref([])
 
@@ -124,7 +123,13 @@ function countSub(dish_id) {
 }
 
 function submit() {
-
+  router.push({
+    name:"orderPage",
+    query: {
+      order_id: order.value.id,
+      merchant_id: merchantInfo.value.id,
+    }
+  })
 }
 
 function toDish(dish_id) {
