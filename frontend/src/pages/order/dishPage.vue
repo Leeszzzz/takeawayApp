@@ -7,10 +7,6 @@
     <div class="dishName">{{dish.name}}</div>
     <div class="dishPrice">{{dish.price+"￥"}}</div>
     <div class="dishInfo">{{dish.info}}</div>
-    <div class="btnContainer">
-      <button class="orderBtn" @click="orderBtn(dish)">订单</button>
-      <button class="addBtn" @click="addBtn(dish)">加入购物车</button>
-    </div>
   </div>
 </template>
 
@@ -24,12 +20,8 @@ const router = useRouter();
 const dish = ref()
 
 onMounted(() => {
-  axios.get("/dish", {
-    params: {
-      dish_id: route.query.dish_id
-    }
-  }).then(res => {
-    dish.value = res.data[0];
+  axios.get(`/dish/${route.query.dish_id}`).then(res => {
+    dish.value = res.data;
   })
 })
 
@@ -37,13 +29,6 @@ function backBtn() {
   router.back()
 }
 
-function orderBtn(dish) {
-
-}
-
-function addBtn(dish) {
-
-}
 </script>
 
 <style scoped>
@@ -107,32 +92,4 @@ function addBtn(dish) {
   border-radius: 5px;
 }
 
-.btnContainer {
-  display: flex;
-  flex-direction: row;
-  flex: 0.5;
-  margin-bottom: 10px;
-  gap: 10px;
-}
-
-.orderBtn {
-  flex: 1;
-  border: none;
-  border-radius: 50px;
-  background-color: rgb(255 77 0);
-  font-size: 25px;
-  font-weight: bold;
-  color: white;
-}
-
-.addBtn {
-  flex: 3;
-  width: 60vw;
-  border: none;
-  border-radius: 30px;
-  background-color: #ff9100;
-  font-size: 30px;
-  font-weight: bold;
-  color: white;
-}
 </style>

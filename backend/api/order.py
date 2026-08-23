@@ -34,3 +34,7 @@ def add_order_item(req:AddOrderItem,db:Session = Depends(get_db)):
 @router.post("/item/sub")
 def sub_order_item(req:SubOrderItem,db:Session = Depends(get_db)):
     return order_service.sub_item(req.user_id,req.merchant_id,req.dish_id,db)
+
+@router.post("/submit")
+def submit_order(req:SubmitOrder,db:Session = Depends(get_db)):
+    return order_service.submit_order(req.order_id,db)

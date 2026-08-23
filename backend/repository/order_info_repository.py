@@ -30,3 +30,15 @@ class OrderInfoRepository:
         db.commit()
         db.refresh(order)
         return order
+
+    def submit_order(self, order_id, db):
+        order = db.query(OrderInfo).filter(
+            OrderInfo.id == order_id,
+            OrderInfo.status == 1
+        ).first()
+        if order:
+            order.status = 2
+            order.submit_time = int(time.time())
+            db.commit()
+            db.refresh(order)
+        return order

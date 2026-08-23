@@ -1,22 +1,24 @@
 <template>
   <div class="mainContent">
-    <div v-if="userInfo" class="userInfos">
-      <div class="avatarContainer">
-        <img class="avatar" :src="'/images'+userInfo.avatar" alt=""/>
+    <div class="userInfoContent" v-if="userInfo">
+      <div class="userInfos">
+        <div class="avatarContainer">
+          <img class="avatar" :src="'/images'+userInfo.avatar" alt="未找到图片信息"/>
+        </div>
+        <div class="infosContainer">
+          <div class="info">昵称：{{ userInfo.name }}</div>
+          <div class="info">ID：{{ userInfo.code }}</div>
+          <div class="info">电话：{{ userInfo.phone }}</div>
+        </div>
       </div>
-      <div class="infosContainer">
-        <div class="info">昵称：{{ userInfo.name }}</div>
-        <div class="info">ID：{{ userInfo.code }}</div>
-        <div class="info">电话：{{ userInfo.phone }}</div>
+      <div class="settings">
+        <div class="setting">收货地址：{{userInfo.address}}</div>
+        <div class="setting">个人信息：userInfo</div>
+        <div class="setting">软件信息：softwareInfo</div>
       </div>
     </div>
     <div v-else class="beforeLogin">
-      未登录
-    </div>
-    <div class="settings">
-      <div class="setting">收货地址</div>
-      <div class="setting">个人信息</div>
-      <div class="setting">软件信息</div>
+      请先登录
     </div>
   </div>
 </template>
@@ -26,6 +28,16 @@ import {ref} from "vue";
 
 const userInfo = ref(null)
 
+//硬编码测试
+userInfo.value = {
+  id: 2,
+  code: 10002,
+  name: "testName",
+  address: "testAddress",
+  phone: "testPhone",
+  avatar: null
+}
+
 </script>
 
 <style scoped>
@@ -34,6 +46,13 @@ const userInfo = ref(null)
   flex-direction: column;
   height: 100%;
   width: 100%;
+}
+
+.userInfoContent {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .userInfos {

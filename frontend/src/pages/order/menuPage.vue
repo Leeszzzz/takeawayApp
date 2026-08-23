@@ -59,27 +59,27 @@ const merchantInfo = ref()
 const order = ref()
 const items = ref([])
 
+//硬编码测试
 const user_id = 2
 
-onMounted(() => {
-  axios.get(`/dish/merchant/${route.query.merchant_id}`).then(res => {
-    if (res.data.length > 0) {
-      dishes.value = res.data
-      insightDishes.value = res.data
-    }
-    return axios.get(`/merchant/${route.query.merchant_id}`)
-  }).then(res => {
-    merchantInfo.value = res.data
-    return axios.post(`/order/order-by-user-merchant`, {
-      user_id: user_id,
-      merchant_id: merchantInfo.value.id
-    })
-  }).then(res => {
-    order.value = res.data
-    return axios.get(`/order/${order.value.id}/item`)
-  }).then(res => {
-    items.value = res.data
+onMounted(async() => {
+  const dishRes = await axios.get(`/dish/merchant/${route.query.merchant_id}`)
+  dishes.value = dishRes.data
+  insightDishes.value = dishRes.data
+
+  const merchantRes = await axios.get(`/merchant/${route.query.merchant_id}`)
+  merchantInfo.value = merchantRes.data
+
+  const orderRes = await axios.post(`/order/order-by-user-merchant`, {
+    user_id: user_id,
+    merchant_id: merchantInfo.value.id
   })
+  order.value = orderRes.data
+
+  if(order.value) {
+    const itemRes = await axios.get(`/order/${order.value.id}/item`)
+    items.value = itemRes.data
+  }
 
 })
 
@@ -109,6 +109,7 @@ function countAdd(dish_id) {
     dish_id: dish_id
   }).then(res => {
     items.value = res.data
+    console.log(res.data)
   })
 }
 
@@ -123,13 +124,24 @@ function countSub(dish_id) {
 }
 
 function submit() {
-  router.push({
-    name:"orderPage",
-    query: {
-      order_id: order.value.id,
-      merchant_id: merchantInfo.value.id,
-    }
+  if(!items.value)
+    return
+  let empty = true
+  items.value.forEach(item => {
+    if(item.number>0)
+      empty = false
   })
+  if(!empty) {
+    router.push({
+      name: "orderPage",
+      query: {
+        order_id: items.value[0].order_id,
+        merchant_id: merchantInfo.value.id,
+      }
+    })
+  }else{
+    alert("订单为空")
+  }
 }
 
 function toDish(dish_id) {
@@ -137,12 +149,15 @@ function toDish(dish_id) {
     name: "dishPage",
     query: {
       dish_id: dish_id,
+      merchant_id: merchantInfo.value.id,
     }
   })
 }
 
 function backBtn() {
-  router.back()
+  router.push({
+    name: "homePage"
+  })
 }
 </script>
 

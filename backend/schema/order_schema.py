@@ -15,3 +15,6 @@ class SubOrderItem(BaseModel):
 class GetOrderByUserIdAndMerchantId(BaseModel):
     user_id: int
     merchant_id: int
+
+class SubmitOrder(BaseModel):
+    order_id: int

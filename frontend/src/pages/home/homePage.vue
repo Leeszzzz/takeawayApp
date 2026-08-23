@@ -57,7 +57,7 @@ function toMenu(dish){
   height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: #ffa600
+  gap: 2px;
 }
 
 .search {
@@ -72,7 +72,7 @@ function toMenu(dish){
   height: 100%;
   display: flex;
   flex: 9;
-  background-color: #ffbb00;
+  background-color: #f1f1f1;
   padding: 0;
   margin: 0;
   border: none;
@@ -97,6 +97,7 @@ function toMenu(dish){
   flex-wrap: wrap;
   border: #ffbb00 1px solid;
   gap:1%;
+  padding: 10px;
 }
 
 .classificationContent {
