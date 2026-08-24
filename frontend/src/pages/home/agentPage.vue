@@ -1,26 +1,34 @@
 <template>
   <div class="background">
     <div class="messageContent" v-if="state">
+      <div class="ReasoningMessage">思考消息</div>
       <div class="AIMessage">AI消息</div>
       <div class="toolMessage">工具消息</div>
       <div class="AIMessage">AI消息</div>
       <div class="humanMessage">人类消息</div>
       <div class="AIMessage">AI消息</div>
       <div v-for="(message,i) in state['messages']" :key="i">
-        <div v-if="message.type === 'AIMessage'" class="AIMessage">
-          {{message.content}}
+        <div v-if="message.type==='ai'&& message.additional_kwargs['reasoning_content'].length > 0"
+             class="ReasoningMessage">
+          {{ message.additional_kwargs["reasoning_content"] }}
         </div>
-        <div v-else-if="message.type === 'ToolMessage'" class="toolMessage">
-          {{message.content}}
+        <div v-else-if="message.type === 'ai'" class="AIMessage">
+          {{ message.content }}
         </div>
-        <div v-else-if="message.type === 'HumanMessage'" class="humanMessage">
-          {{message.content}}
+        <div v-else-if="message.type === 'tool'" class="toolMessage">
+          {{ message.content }}
+        </div>
+        <div v-else-if="message.type === 'human'" class="humanMessage">
+          {{ message.content }}
+        </div>
+        <div v-else>
+          {{ message }}
         </div>
       </div>
     </div>
     <div class="textareaContent">
-      <textarea class="textarea"/>
-      <button class="sendBtn">发送</button>
+      <textarea class="textarea" v-model="msg"/>
+      <button class="sendBtn" @click="sendMsg">发送</button>
     </div>
   </div>
 </template>
@@ -29,11 +37,19 @@
 import {onMounted, ref} from "vue";
 import axios from "axios";
 
-const state = ref()
+const state = ref([])
+const msg = ref()
 
-onMounted(async() => {
-  state.value = await axios.get(`/agent/chat`)
+onMounted(async () => {
+
 })
+
+async function sendMsg() {
+  const res = await axios.post(`/agent/chat`, {
+    msg: msg.value
+  })
+  console.log(res.data)
+}
 </script>
 
 <style scoped>
@@ -51,8 +67,17 @@ onMounted(async() => {
   flex-direction: column;
 }
 
+.ReasoningMessage {
+  align-self: flex-start;
+  text-align: start;
+  margin-left: 10px;
+  color: white;
+  border-radius: 10px;
+}
+
 .AIMessage {
   align-self: flex-start;
+  text-align: start;
   margin: 10px;
   padding: 10px;
   background-color: #f1f1f1;
@@ -61,6 +86,7 @@ onMounted(async() => {
 
 .toolMessage {
   align-self: flex-start;
+  text-align: start;
   margin: 10px;
   padding: 2px;
   background-color: rgb(255 255 255 / 0.4);
@@ -68,6 +94,7 @@ onMounted(async() => {
 
 .humanMessage {
   align-self: flex-end;
+  text-align: start;
   margin: 10px;
   padding: 10px;
   background-color: #f1f1f1;
