@@ -13,6 +13,7 @@ export default defineConfig({
       '/classification': { target: 'http://localhost:8000', changeOrigin: true },
       '/user': { target: 'http://localhost:8000', changeOrigin: true },
       '/images': { target: 'http://localhost:8000', changeOrigin: true },
+      'agent': { target: 'http://localhost:8000', changeOrigin: true },
     }
   }
 })
