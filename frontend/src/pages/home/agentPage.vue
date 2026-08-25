@@ -36,6 +36,7 @@
 <script setup>
 import {onMounted, ref} from "vue";
 import axios from "axios";
+import {fetchEventSource} from "@microsoft/fetch-event-source";
 
 const state = ref([])
 const msg = ref()
@@ -45,10 +46,17 @@ onMounted(async () => {
 })
 
 async function sendMsg() {
-  const res = await axios.post(`/agent/chat`, {
-    msg: msg.value
-  })
-  console.log(res.data)
+  await fetchEventSource("/agent/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({msg: msg.value}),
+        onmessage(event) {
+          console.log(event.data)
+        }
+      }
+  )
 }
 </script>
 

@@ -26,17 +26,17 @@ async def generate(msg):
             case "messages":
                 chunk,meta = data
                 if chunk.content:
-                    yield f"ai: {chunk.content}\n\n"
-                reasoning_content =chunk.additional_kwargs.get("reasoning_content","")
+                    yield f"data: 文本:{chunk.content}\n\n"
+                reasoning_content = chunk.additional_kwargs.get("reasoning_content","")
                 if reasoning_content:
-                    yield f"reasoning: {reasoning_content}\n\n"
+                    yield f"data:思考:{reasoning_content}\n\n"
             case "updates":
                 for key,value in data.items():
                     for message in value["messages"]:
                         if hasattr(message,"tool_calls") and message.tool_calls:
-                            yield f"工具调用: {message.tool_calls[0]["name"]}"
+                            yield f"data: 工具调用:{message.tool_calls[0]["name"]}\n\n"
                         if message.type == "tool":
-                            yield f"调用返回: {message.content}"
+                            yield f"data: 工具返回:{message.content}\n\n"
 
 class AgentService:
 
