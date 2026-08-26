@@ -53,6 +53,7 @@ async function sendMsg() {
         },
         body: JSON.stringify({msg: msg.value}),
         onmessage(event) {
+          console.log(event.event)
           console.log(event.data)
         }
       }
