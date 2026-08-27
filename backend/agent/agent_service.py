@@ -14,7 +14,7 @@ llm = init_chat_model("deepseek:deepseek-v4-flash")
 agent = create_agent(
     model=llm,
     tools=[query_dish],
-    system_prompt="你是一个乐于助人的助手，擅长使用工具解决问题"
+    system_prompt="你是一个乐于助人的助手，擅长使用工具解决问题，一般使用中文对话"
 )
 
 async def generate(msg):

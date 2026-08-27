@@ -1,28 +1,24 @@
 <template>
   <div class="background">
-    <div class="messageContent" v-if="state">
+    <div class="messageContent" v-if="messages">
       <div class="ReasoningMessage">思考消息</div>
       <div class="AIMessage">AI消息</div>
       <div class="toolMessage">工具消息</div>
       <div class="AIMessage">AI消息</div>
       <div class="humanMessage">人类消息</div>
       <div class="AIMessage">AI消息</div>
-      <div v-for="(message,i) in state['messages']" :key="i">
-        <div v-if="message.type==='ai'&& message.additional_kwargs['reasoning_content'].length > 0"
-             class="ReasoningMessage">
-          {{ message.additional_kwargs["reasoning_content"] }}
-        </div>
-        <div v-else-if="message.type === 'ai'" class="AIMessage">
+      <div v-for="(message,i) in messages" :key="i">
+        <div v-if="message.type === 'reasoning_content'" class="ReasoningMessage">
           {{ message.content }}
         </div>
-        <div v-else-if="message.type === 'tool'" class="toolMessage">
+        <div v-else-if="message.type === 'content'" class="AIMessage">
+          {{ message.content }}
+        </div>
+        <div v-else-if="message.type === 'tool_calls' || message.type === 'tool_return'" class="toolMessage">
           {{ message.content }}
         </div>
         <div v-else-if="message.type === 'human'" class="humanMessage">
           {{ message.content }}
-        </div>
-        <div v-else>
-          {{ message }}
         </div>
       </div>
     </div>
@@ -38,12 +34,22 @@ import {onMounted, ref} from "vue";
 import axios from "axios";
 import {fetchEventSource} from "@microsoft/fetch-event-source";
 
-const state = ref([])
+const messages = ref([])
 const msg = ref()
 
 onMounted(async () => {
 
 })
+
+function addContent(messages, type, data) {
+  if ((messages.value.length === 0 || messages.value.at(-1).type !== type) && type !== "") {
+    messages.value.push({
+      type: type,
+      content: ""
+    })
+  }
+  messages.value.at(-1).content += data
+}
 
 async function sendMsg() {
   await fetchEventSource("/agent/chat", {
@@ -53,7 +59,7 @@ async function sendMsg() {
         },
         body: JSON.stringify({msg: msg.value}),
         onmessage(event) {
-          console.log(event.event)
+          addContent(messages, event.event, event.data)
           console.log(event.data)
         }
       }
@@ -74,6 +80,8 @@ async function sendMsg() {
   width: 100%;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .ReasoningMessage {
