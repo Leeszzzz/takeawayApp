@@ -23,7 +23,7 @@
       </div>
     </div>
     <div class="textareaContent">
-      <textarea class="textarea" v-model="msg"/>
+      <textarea class="textarea" v-model="humanMsg"/>
       <button class="sendBtn" @click="sendMsg">发送</button>
     </div>
   </div>
@@ -35,7 +35,7 @@ import axios from "axios";
 import {fetchEventSource} from "@microsoft/fetch-event-source";
 
 const messages = ref([])
-const msg = ref()
+const humanMsg = ref()
 
 onMounted(async () => {
 
@@ -52,18 +52,27 @@ function addContent(messages, type, data) {
 }
 
 async function sendMsg() {
+  if (!humanMsg.value) {
+    alert("发送内容不能为空")
+    return
+  }
+  messages.value.push({
+    type: "human",
+    content: humanMsg.value
+  })
   await fetchEventSource("/agent/chat", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({msg: msg.value}),
+        body: JSON.stringify({msg: humanMsg.value}),
         onmessage(event) {
           addContent(messages, event.event, event.data)
           console.log(event.data)
         }
       }
   )
+  humanMsg.value = ""
 }
 </script>
 
