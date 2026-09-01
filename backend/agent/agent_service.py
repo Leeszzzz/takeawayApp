@@ -15,7 +15,7 @@ def query_dish():
     db = next(get_db())
     try:
         dishes = dish_service.get_dish_all(db)
-        return ",".join([f"{d.name}({d.price}元)" for d in dishes])
+        return list(dish.to_dict() for dish in dishes)
     finally:
         db.close()
 
