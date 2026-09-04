@@ -36,6 +36,7 @@ import {fetchEventSource} from "@microsoft/fetch-event-source";
 
 const messages = ref([])
 const humanMsg = ref()
+const user_id = 2
 
 onMounted(async () => {
 
@@ -65,7 +66,10 @@ async function sendMsg() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({msg: humanMsg.value}),
+        body: JSON.stringify({
+          msg: humanMsg.value,
+          user_id: user_id
+        }),
         onmessage(event) {
           addContent(messages, event.event, event.data)
           console.log(event.data)

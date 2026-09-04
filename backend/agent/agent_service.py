@@ -2,11 +2,19 @@ from fastapi.responses import StreamingResponse
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 from langchain_core.messages import HumanMessage
-from langchain_core.tools import tool
+from langchain.tools import tool ,ToolRuntime
+from pydantic import BaseModel
+
 from core.db import get_db
 from service.dish_service import DishService
+from service.order_service import OrderService
 
 dish_service = DishService()
+order_service = OrderService()
+
+
+class UserContext(BaseModel):
+    user_id: int
 
 
 @tool
@@ -20,18 +28,31 @@ def query_dish():
         db.close()
 
 
+@tool
+def query_order_by_user_id(runtime:ToolRuntime[UserContext]):
+    """根据userId查询订单"""
+    db = next(get_db())
+    user_id = runtime.context.user_id
+    try:
+        orders = order_service.get_orders_user_id(user_id, db)
+        return list(order.to_dict() for order in orders)
+    finally:
+        db.close()
+
+
 llm = init_chat_model("deepseek:deepseek-v4-flash")
 agent = create_agent(
     model=llm,
-    tools=[query_dish],
+    tools=[query_dish, query_order_by_user_id],
     system_prompt="你是一个乐于助人的助手，擅长使用工具解决问题，一般使用中文对话"
 )
 
 
-async def generate(msg):
+async def generate(msg, user_id):
     async for mode, data in agent.astream(
             {"messages": [HumanMessage(content=msg)]},
-            stream_mode=["messages", "updates"]
+            stream_mode=["messages", "updates"],
+            context=UserContext(user_id=user_id)
     ):
         match mode:
             case "messages":
@@ -53,8 +74,8 @@ async def generate(msg):
 
 class AgentService:
 
-    def send_message(self, msg):
+    def send_message(self, msg, user_id):
         return StreamingResponse(
-            generate(msg),
+            generate(msg, user_id),
             media_type="text/event-stream",
         )

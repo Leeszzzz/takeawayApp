@@ -8,4 +8,4 @@ agent_service = AgentService()
 
 @router.post("/chat")
 def chat(req:SendMessage):
-    return agent_service.send_message(req.msg)
+    return agent_service.send_message(req.msg,req.user_id)
