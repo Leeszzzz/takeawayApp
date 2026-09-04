@@ -39,11 +39,29 @@ def query_order_by_user_id(runtime:ToolRuntime[UserContext]):
     finally:
         db.close()
 
+@tool
+def query_items_by_order_id(order_id,runtime:ToolRuntime[UserContext]):
+    """
+    根据order_id查询订单物品
+    Args:
+        order_id:所要查订单id
+    """
+    db = next(get_db())
+    user_id = runtime.context.user_id
+    order_ids_tuple = order_service.get_order_ids_by_user_id(user_id, db)
+    order_ids_real = list(order_id_tuple[0] for order_id_tuple in order_ids_tuple)
+    if order_id not in order_ids_real:
+        return "不可查询ta人订单"
+    elif order_id in order_ids_real:
+        items = order_service.get_items_by_order_id(order_id, db)
+        return list(item.to_dict() for item in items)
+    else:
+        return "未知错误"
 
 llm = init_chat_model("deepseek:deepseek-v4-flash")
 agent = create_agent(
     model=llm,
-    tools=[query_dish, query_order_by_user_id],
+    tools=[query_dish, query_order_by_user_id,query_items_by_order_id],
     system_prompt="你是一个乐于助人的助手，擅长使用工具解决问题，一般使用中文对话"
 )
 
