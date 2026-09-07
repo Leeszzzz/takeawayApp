@@ -45,3 +45,43 @@ class AgentService:
             generate(agent, msg, user_id),
             media_type="text/event-stream",
         )
+
+    def get_messages_by_thread_id(self, agent, thread_id):
+        config = {
+            "configurable": {
+                "thread_id": thread_id
+            }
+        }
+        state = agent.get_state(config)
+        messages = state[0].get("messages")
+        chats = []
+        if messages:
+            for message in messages:
+                match message.type:
+                    case "human":
+                        chats.append({
+                            "type":"human",
+                            "content":message.content
+                        })
+                    case "ai":
+                        if message.additional_kwargs.get("reasoning_content"):
+                            chats.append({
+                                "type":"reasoning_content",
+                                "content":message.additional_kwargs.get("reasoning_content")
+                            })
+                        chats.append({
+                            "type":"content",
+                            "content":message.content
+                        })
+                        if message.tool_calls:
+                            for tool_call in message.tool_calls:
+                                chats.append({
+                                    "type": "tool_calls",
+                                    "content": tool_call.get("name")
+                                })
+                    case "tool":
+                        chats.append({
+                            "type":"tool_return",
+                            "content":message.content
+                        })
+        return chats

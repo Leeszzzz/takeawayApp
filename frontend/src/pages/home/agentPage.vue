@@ -39,7 +39,9 @@ const humanMsg = ref()
 const user_id = 2
 
 onMounted(async () => {
-
+  const thread_id = user_id.toString() + "_" + "1"
+  const res = await axios.get(`/agent/messages/${thread_id}`)
+  messages.value = res.data
 })
 
 function addContent(messages, type, data) {
