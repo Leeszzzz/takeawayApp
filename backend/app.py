@@ -1,7 +1,12 @@
+import aiosqlite
 import uvicorn
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from langchain.agents import create_agent
+from langchain.chat_models import init_chat_model
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from api.user import router as user_router
 from api.merchant import router as merchant_router
@@ -9,7 +14,26 @@ from api.dish import router as dish_router
 from api.classification import router as classification_router
 from api.order import router as order_router
 from api.agent import router as agent_router
-app = FastAPI()
+from agent.tools import *
+
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    llm = init_chat_model("deepseek:deepseek-v4-flash")
+    conn = await aiosqlite.connect("chat.db")
+    checkpointer = AsyncSqliteSaver(conn)
+    agent = create_agent(
+        model=llm,
+        tools=[query_dish, query_order_by_user_id, query_items_by_order_id],
+        system_prompt="你是一个乐于助人的助手，擅长使用工具解决问题，一般使用中文对话",
+        checkpointer=checkpointer
+    )
+
+    app.state.agent = agent
+    app.state.checkpointer = checkpointer
+    app.state.chat_conn = conn
+
+    yield
+app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
