@@ -72,13 +72,15 @@ async function sendMsg() {
           msg: humanMsg.value,
           user_id: user_id
         }),
+        async onopen() {
+          humanMsg.value = ""
+        },
         onmessage(event) {
           addContent(messages, event.event, event.data)
           console.log(event.data)
         }
       }
   )
-  humanMsg.value = ""
 }
 </script>
 

@@ -25,17 +25,17 @@ async def generate(agent, msg, user_id):
                 chunk, meta = data
                 # event类型为content也会返回工具返回后的消息，通过meta的langgraph_node字段过滤，工具节点为tools，模型节点为model
                 if chunk.content and meta.get("langgraph_node") == "model":
-                    yield f"event:content\ndata:{chunk.content}\n\n"
+                    yield f"event:content\ndata: {chunk.content}\n\n"
                 reasoning_content = chunk.additional_kwargs.get("reasoning_content", "")
                 if reasoning_content:
-                    yield f"event:reasoning_content\ndata:{reasoning_content}\n\n"
+                    yield f"event:reasoning_content\ndata: {reasoning_content}\n\n"
             case "updates":
                 for key, value in data.items():
                     for message in value["messages"]:
                         if hasattr(message, "tool_calls") and message.tool_calls:
-                            yield f"event:tool_calls\ndata:{message.tool_calls[0]['name']}\n\n"
+                            yield f"event:tool_calls\ndata: {message.tool_calls[0]['name']}\n\n"
                         if message.type == "tool":
-                            yield f"event:tool_return\ndata:{message.content}\n\n"
+                            yield f"event:tool_return\ndata: {message.content}\n\n"
 
 
 class AgentService:

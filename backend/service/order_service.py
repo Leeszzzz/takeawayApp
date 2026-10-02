@@ -18,6 +18,9 @@ class OrderService:
     def get_order_by_user_id_and_merchant_id(self, user_id, merchant_id,db: Session):
         return self.order_info_repository.get_order_by_user_id_and_merchant_id(user_id, merchant_id, db)
 
+    def get_order_by_user_id_and_order_id(self, user_id, order_id, db: Session):
+        return self.order_info_repository.get_order_by_user_id_and_order_id(user_id, order_id, db)
+
     def get_order_by_order_id(self, order_id, db: Session):
         return self.order_info_repository.get_order_info_by_id(order_id, db)
 

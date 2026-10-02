@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
+from langchain_deepseek import ChatDeepSeek
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
 from api.user import router as user_router
@@ -19,12 +20,17 @@ from agent.tools import *
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     llm = init_chat_model("deepseek:deepseek-v4-flash")
+    # llm = ChatDeepSeek(
+    #     base_url="http://localhost:6657/v1",
+    #     api_key="your_api_key",
+    #     model="model_name"
+    # )
     conn = await aiosqlite.connect("chat.db")
     checkpointer = AsyncSqliteSaver(conn)
     agent = create_agent(
         model=llm,
         tools=[query_dish, query_order_by_user_id, query_items_by_order_id],
-        system_prompt="你是一个乐于助人的助手，擅长使用工具解决问题，一般使用中文对话",
+        system_prompt="你是外卖的个人助手，擅长使用工具解决问题，一般使用中文对话",
         checkpointer=checkpointer
     )
 

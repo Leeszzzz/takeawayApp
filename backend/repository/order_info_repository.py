@@ -22,6 +22,13 @@ class OrderInfoRepository:
         ).first()
         return order
 
+    def get_order_by_user_id_and_order_id(self, user_id, order_id, db):
+        order = db.query(OrderInfo).filter(
+            OrderInfo.user_id == user_id,
+            OrderInfo.id == order_id
+        ).first()
+        return order
+
     def create_order(self, user_id, merchant_id, db):
         order = OrderInfo(
             user_id=user_id,

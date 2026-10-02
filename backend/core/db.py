@@ -1,8 +1,15 @@
+import os
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from sqlalchemy_serializer import SerializerMixin
 
-SQLALCHEMY_DATABASE_URL = "mysql+pymysql://root:123123123@127.0.0.1:3306/takeaway_db"
+load_dotenv()
+
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD")
+DATABASE_NAME = os.getenv("DATABASE_NAME")
+
+SQLALCHEMY_DATABASE_URL = f"mysql+pymysql://root:{MYSQL_PASSWORD}@127.0.0.1:3306/{DATABASE_NAME}"
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL
@@ -10,8 +17,10 @@ engine = create_engine(
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
-class Base(DeclarativeBase,SerializerMixin):
+
+class Base(DeclarativeBase, SerializerMixin):
     pass
+
 
 def get_db():
     db = SessionLocal()
