@@ -34,20 +34,23 @@
 import {useRoute, useRouter} from 'vue-router'
 import {onMounted, ref} from "vue";
 import axios from "axios";
+import {useOrderStore} from "../../stores/useOrderStore.js";
+import {useMerchantStore} from "../../stores/useMerchantStore.js";
 
-const route = useRoute()
 const router = useRouter()
+const orderStore = useOrderStore()
+const merchantStore = useMerchantStore()
 const items = ref([])
 const order = ref()
 const dishes = ref([])
 
 onMounted(() => {
-  axios.get(`/dish/merchant/${route.query.merchant_id}`).then((res) => {
+  axios.get(`/dish/merchant/${merchantStore.merchant_id}`).then((res) => {
     dishes.value = res.data
-    return axios.get(`/order/${route.query.order_id}`)
+    return axios.get(`/order/${orderStore.order_id}`)
   }).then((res) => {
     order.value = res.data
-    return axios.get(`/order/${route.query.order_id}/item`)
+    return axios.get(`/order/${orderStore.order_id}/item`)
   }).then((res) => {
     items.value = res.data
   })
@@ -59,13 +62,10 @@ function cancel() {
 
 function submit() {
   axios.post(`/order/submit`,{
-    order_id:route.query.order_id
+    order_id:orderStore.order_id
   }).then((res) => {
     router.push({
-      name: 'menuPage',
-      query: {
-        merchant_id:route.query.merchant_id,
-      }
+      name: 'menuPage'
     })
     console.log(res.data)
   })

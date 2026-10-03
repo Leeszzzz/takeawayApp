@@ -50,9 +50,14 @@
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import axios from "axios";
+import {useMerchantStore} from "../../stores/useMerchantStore.js";
+import {useDishStore} from "../../stores/useDishStore.js";
+import {useOrderStore} from "../../stores/useOrderStore.js";
 
-const route = useRoute();
 const router = useRouter();
+const merchantStore = useMerchantStore();
+const dishStore = useDishStore();
+const orderStore = useOrderStore();
 const dishes = ref()
 const insightDishes = ref()
 const merchantInfo = ref()
@@ -63,11 +68,11 @@ const items = ref([])
 const user_id = 2
 
 onMounted(async() => {
-  const dishRes = await axios.get(`/dish/merchant/${route.query.merchant_id}`)
+  const dishRes = await axios.get(`/dish/merchant/${merchantStore.merchant_id}`)
   dishes.value = dishRes.data
   insightDishes.value = dishRes.data
 
-  const merchantRes = await axios.get(`/merchant/${route.query.merchant_id}`)
+  const merchantRes = await axios.get(`/merchant/${merchantStore.merchant_id}`)
   merchantInfo.value = merchantRes.data
 
   const orderRes = await axios.post(`/order/order-by-user-merchant`, {
@@ -132,12 +137,10 @@ function submit() {
       empty = false
   })
   if(!empty) {
+    orderStore.order_id = items.value[0].order_id
+    merchantStore.merchant_id = merchantInfo.value.id
     router.push({
-      name: "orderPage",
-      query: {
-        order_id: items.value[0].order_id,
-        merchant_id: merchantInfo.value.id,
-      }
+      name: "orderPage"
     })
   }else{
     alert("订单为空")
@@ -145,12 +148,10 @@ function submit() {
 }
 
 function toDish(dish_id) {
+  dishStore.dish_id = dish_id
+  merchantStore.merchant_id = merchantInfo.value.id
   router.push({
-    name: "dishPage",
-    query: {
-      dish_id: dish_id,
-      merchant_id: merchantInfo.value.id,
-    }
+    name: "dishPage"
   })
 }
 

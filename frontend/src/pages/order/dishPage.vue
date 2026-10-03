@@ -14,13 +14,14 @@
 import {useRoute,useRouter} from "vue-router";
 import {onMounted, ref} from "vue";
 import axios from "axios";
+import {useDishStore} from "../../stores/useDishStore.js";
 
-const route = useRoute();
 const router = useRouter();
+const dishStore = useDishStore()
 const dish = ref()
 
 onMounted(() => {
-  axios.get(`/dish/${route.query.dish_id}`).then(res => {
+  axios.get(`/dish/${dishStore.dish_id}`).then(res => {
     dish.value = res.data;
   })
 })

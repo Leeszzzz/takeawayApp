@@ -22,8 +22,10 @@
 import {ref, onMounted} from 'vue';
 import axios from 'axios'
 import {useRouter} from 'vue-router'
+import {useMerchantStore} from "../../stores/useMerchantStore.js";
 
 const router = useRouter()
+const merchantStore = useMerchantStore()
 const searchContent = ref();
 const dishes = ref([]);
 const classifications = ref([])
@@ -43,9 +45,9 @@ function search() {
 }
 
 function toMenu(dish){
+  merchantStore.merchant_id = dish.merchant_id
   router.push({
-    name:"menuPage",
-    query:{merchant_id:dish.merchant_id}
+    name:"menuPage"
   })
 }
 </script>

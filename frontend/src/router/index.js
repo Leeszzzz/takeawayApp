@@ -1,12 +1,12 @@
 import {createRouter, createWebHistory} from 'vue-router'
 
-import mainPage from "../src/pages/mainPage.vue"
-import homePage from "../src/pages/home/homePage.vue"
-import agentPage from "../src/pages/home/agentPage.vue";
-import userPage from "../src/pages/home/userPage.vue"
-import dishPage from "../src/pages/order/dishPage.vue";
-import menuPage from "../src/pages/order/menuPage.vue"
-import orderPage from "../src/pages/order/orderPage.vue"
+import mainPage from "../pages/mainPage.vue"
+import homePage from "../pages/home/homePage.vue"
+import agentPage from "../pages/home/agentPage.vue";
+import userPage from "../pages/home/userPage.vue"
+import dishPage from "../pages/order/dishPage.vue";
+import menuPage from "../pages/order/menuPage.vue"
+import orderPage from "../pages/order/orderPage.vue"
 
 const routes = [
     {path: "/", redirect: "/page"},
