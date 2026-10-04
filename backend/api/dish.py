@@ -12,6 +12,10 @@ dish_service = DishService()
 def get_dish_all(db:Session = Depends(get_db)):
     return dish_service.get_dish_all(db)
 
+@router.get("/like")
+def get_dish_by_name_like(name,db:Session = Depends(get_db)):
+    return dish_service.get_dish_by_name_like(name,db)
+
 @router.get("/{dish_id}")
 def get_dish_by_dish_id(dish_id,db:Session = Depends(get_db)):
     return dish_service.get_dish_by_id(dish_id,db)

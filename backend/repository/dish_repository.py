@@ -16,7 +16,7 @@ class DishRepository:
         return db.query(Dish).filter(Dish.classification_id == classification_id).all()
 
     def get_dish_by_name_like(self, name ,db):
-        return db.query(Dish).filter(name in Dish.name ).all()
+        return db.query(Dish).filter(Dish.name.contains(name)).all()
 
     def get_dishes_random(self,db):
         return db.query(Dish).all()

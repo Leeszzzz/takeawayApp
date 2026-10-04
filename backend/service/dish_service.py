@@ -17,5 +17,5 @@ class DishService:
     def get_dish_by_classification_id(self,classification_id,db:Session):
         return self.repo.get_dish_by_classification_id(classification_id,db)
 
-    def gey_dish_by_name_like(self,name,db:Session):
+    def get_dish_by_name_like(self,name,db:Session):
         return self.repo.get_dish_by_name_like(name,db)

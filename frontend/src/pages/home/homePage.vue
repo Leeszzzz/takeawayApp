@@ -2,17 +2,22 @@
   <div class="background">
     <div class="search">
       <input class="searchInput" v-model="searchContent"/>
-      <button class="searchBtn" ref="searchBtn" @click="search">搜索</button>
+      <button class="searchBtn" ref="searchBtn" @click="search(searchContent)">搜索</button>
     </div>
     <div class="classification">
       <div class="classificationContent" v-for="(clsContent,i) in classifications" :key="i">
         <p class="classificationName">{{ clsContent.name }}</p>
       </div>
     </div>
-    <div class="dishes">
-      <div class="dish" v-for="(dish,i) in dishes" :key="i" @click="toMenu(dish)">
-        <img class="dishImg" :src="'/images'+dish.image" alt=""/>
-        <p class="dishName">{{ dish.name }}</p>
+    <div class="dishes-scroll">
+      <div class="dishes" v-if="dishes">
+        <div class="dish" v-for="(dish,i) in dishes" :key="i" @click="toMenu(dish)">
+          <img class="dishImg" :src="'/images'+dish.image" alt=""/>
+          <p class="dishName">{{ dish.name }}</p>
+        </div>
+      </div>
+      <div v-else class="dishes">
+        暂无结果
       </div>
     </div>
   </div>
@@ -40,14 +45,20 @@ onMounted(() => {
     }
 )
 
-function search() {
-
+async function search(search_content) {
+  if(!search_content || !search_content.trim()){return}
+  const res = await axios.get("/dish/like",{
+    params:{
+      name:search_content.trim()
+    }
+  })
+  dishes.value = res.data
 }
 
-function toMenu(dish){
+function toMenu(dish) {
   merchantStore.merchant_id = dish.merchant_id
   router.push({
-    name:"menuPage"
+    name: "menuPage"
   })
 }
 </script>
@@ -75,9 +86,12 @@ function toMenu(dish){
   display: flex;
   flex: 9;
   background-color: #f1f1f1;
-  padding: 0;
+  padding: 0 12px;
   margin: 0;
   border: none;
+  outline: none;
+  box-sizing: border-box;
+  font-size: 15px;
 }
 
 .searchBtn {
@@ -98,7 +112,7 @@ function toMenu(dish){
   width: 100vw;
   flex-wrap: wrap;
   border: #ffbb00 1px solid;
-  gap:1%;
+  gap: 1%;
   padding: 10px;
 }
 
@@ -114,27 +128,29 @@ function toMenu(dish){
 
 }
 
-.dishes {
-  display: flex;
-  flex-direction: row;
+.dishes-scroll {
   flex: 6;
   width: 100vw;
+  overflow-y: auto;
   overflow-x: hidden;
-  overflow-y: scroll;
-  flex-wrap: wrap;
+}
+
+.dishes {
+  column-count: 2;
+  column-gap: 2%;
+  width: 100%;
 }
 
 .dish {
   display: flex;
   flex-direction: column;
-  width: 48%;
-  height: auto;
-  aspect-ratio: 1 / 1;
   justify-content: center;
   align-items: center;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 2%;
   border-radius: 10px;
-  margin: 1%;
-  background-color: #ffbb00
+  background-color: #ffbb00;
 }
 
 .dishImg {
