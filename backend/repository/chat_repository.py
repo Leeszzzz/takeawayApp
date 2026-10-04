@@ -1,0 +1,19 @@
+from sqlalchemy.orm import Session
+from model.chat import Chat
+
+
+class ChatRepository:
+
+    def get_chats_by_user_id(self, user_id, db: Session):
+        return db.query(Chat).filter(Chat.user_id == user_id).all()
+
+    def create_chat(self, user_id, name, db: Session):
+        chat = Chat(
+            user_id=user_id,
+            name=name,
+            archived=0
+        )
+        db.add(chat)
+        db.commit()
+        db.refresh(chat)
+        return chat

@@ -1,30 +1,36 @@
 <template>
   <div class="background">
-    <div class="messageContent" v-if="messages">
-      <div class="ReasoningMessage">思考消息</div>
-      <div class="AIMessage">AI消息</div>
-      <div class="toolMessage">工具消息</div>
-      <div class="AIMessage">AI消息</div>
-      <div class="humanMessage">人类消息</div>
-      <div class="AIMessage">AI消息</div>
-      <div v-for="(message,i) in messages" :key="i">
-        <div v-if="message.type === 'reasoning_content'" class="ReasoningMessage">
-          {{ message.content }}
-        </div>
-        <div v-else-if="message.type === 'content'" class="AIMessage">
-          {{ message.content }}
-        </div>
-        <div v-else-if="message.type === 'tool_calls' || message.type === 'tool_return'" class="toolMessage">
-          {{ message.content }}
-        </div>
-        <div v-else-if="message.type === 'human'" class="humanMessage">
-          {{ message.content }}
+    <div class="historyContent" v-if="1">
+      <div class="buttonContent">
+        <button style="height: 5vh;width: 15vw;margin: 10px;border: none">←</button>
+      </div>
+      <div class="titleContent">
+        <div class="titleName" v-for="(title,i) in titles" :key="i">
+          {{ title.name }}
         </div>
       </div>
     </div>
-    <div class="textareaContent">
-      <textarea class="textarea" v-model="humanMsg"/>
-      <button class="sendBtn" @click="sendMsg">发送</button>
+    <div class="chatContent">
+      <div class="messageContent" v-if="messages">
+        <div v-for="(message,i) in messages" :key="i">
+          <div v-if="message.type === 'reasoning_content'" class="ReasoningMessage">
+            {{ message.content }}
+          </div>
+          <div v-else-if="message.type === 'content'" class="AIMessage">
+            {{ message.content }}
+          </div>
+          <div v-else-if="message.type === 'tool_calls' || message.type === 'tool_return'" class="toolMessage">
+            {{ message.content }}
+          </div>
+          <div v-else-if="message.type === 'human'" class="humanMessage">
+            {{ message.content }}
+          </div>
+        </div>
+      </div>
+      <div class="textareaContent">
+        <textarea class="textarea" v-model="humanMsg"/>
+        <button class="sendBtn" @click="sendMsg">发送</button>
+      </div>
     </div>
   </div>
 </template>
@@ -36,12 +42,24 @@ import {fetchEventSource} from "@microsoft/fetch-event-source";
 
 const messages = ref([])
 const humanMsg = ref()
+const titles = ref([])
+const current_chat_id = ref(null)
 const user_id = 2
 
 onMounted(async () => {
-  const thread_id = user_id.toString() + "_" + "1"
-  const res = await axios.get(`/agent/messages/${thread_id}`)
-  messages.value = res.data
+  const chatRes = await axios.get("/chat", {
+    params: {
+      user_id: user_id
+    }
+  })
+  titles.value = chatRes.data
+  if (titles.value.length > 0) {
+    current_chat_id.value = titles.value[0].id
+    const res = await axios.get(`/agent/messages/${current_chat_id.value}`)
+    messages.value = res.data
+  } else {
+    //开启新会话
+  }
 })
 
 function addContent(messages, type, data) {
@@ -70,7 +88,8 @@ async function sendMsg() {
         },
         body: JSON.stringify({
           msg: humanMsg.value,
-          user_id: user_id
+          user_id: user_id,
+          thread_id: current_chat_id.value
         }),
         async onopen() {
           humanMsg.value = ""
@@ -88,6 +107,42 @@ async function sendMsg() {
 .background {
   width: 100%;
   height: 100%;
+  display: flex;
+  flex-direction: row;
+}
+
+.historyContent {
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  height: 100%;
+  width: 65%;
+  left: 0;
+  top: 0;
+}
+
+.buttonContent {
+  flex: 1;
+}
+
+.titleContent {
+  flex: 10;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 5px;
+  overflow-y: auto;
+
+}
+
+.titleName {
+
+}
+
+.chatContent {
+  height: 100%;
+  width: 100%;
   display: flex;
   flex-direction: column;
 }

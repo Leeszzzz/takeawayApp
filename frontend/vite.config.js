@@ -14,6 +14,7 @@ export default defineConfig({
       '/user': { target: 'http://localhost:8000', changeOrigin: true },
       '/images': { target: 'http://localhost:8000', changeOrigin: true },
       '/agent': { target: 'http://localhost:8000', changeOrigin: true },
+      '/chat': { target: 'http://localhost:8000', changeOrigin: true },
     }
   }
 })

@@ -15,6 +15,7 @@ from api.dish import router as dish_router
 from api.classification import router as classification_router
 from api.order import router as order_router
 from api.agent import router as agent_router
+from api.chat import router as chat_router
 from agent.tools import *
 
 @asynccontextmanager
@@ -56,6 +57,7 @@ app.include_router(dish_router)
 app.include_router(classification_router)
 app.include_router(order_router)
 app.include_router(agent_router)
+app.include_router(chat_router)
 @app.get("/")
 def read_root():
     return {"version": "1.0"}

@@ -8,10 +8,10 @@ dish_service = DishService()
 order_service = OrderService()
 
 
-async def generate(agent, msg, user_id):
+async def generate(agent, msg, user_id, chat_id):
     config = {
         "configurable": {
-            "thread_id": str(user_id) + "_" + str(1)
+            "thread_id": chat_id
         }
     }
     async for mode, data in agent.astream(
@@ -40,16 +40,16 @@ async def generate(agent, msg, user_id):
 
 class AgentService:
 
-    def send_message(self, agent, msg, user_id):
+    def send_message(self, agent, msg, user_id, chat_id):
         return StreamingResponse(
-            generate(agent, msg, user_id),
+            generate(agent, msg, user_id, chat_id),
             media_type="text/event-stream",
         )
 
-    def get_messages_by_thread_id(self, agent, thread_id):
+    def get_messages_by_thread_id(self, agent, chat_id):
         config = {
             "configurable": {
-                "thread_id": thread_id
+                "thread_id": chat_id
             }
         }
         state = agent.get_state(config)
@@ -60,18 +60,18 @@ class AgentService:
                 match message.type:
                     case "human":
                         chats.append({
-                            "type":"human",
-                            "content":message.content
+                            "type": "human",
+                            "content": message.content
                         })
                     case "ai":
                         if message.additional_kwargs.get("reasoning_content"):
                             chats.append({
-                                "type":"reasoning_content",
-                                "content":message.additional_kwargs.get("reasoning_content")
+                                "type": "reasoning_content",
+                                "content": message.additional_kwargs.get("reasoning_content")
                             })
                         chats.append({
-                            "type":"content",
-                            "content":message.content
+                            "type": "content",
+                            "content": message.content
                         })
                         if message.tool_calls:
                             for tool_call in message.tool_calls:
@@ -81,7 +81,7 @@ class AgentService:
                                 })
                     case "tool":
                         chats.append({
-                            "type":"tool_return",
-                            "content":message.content
+                            "type": "tool_return",
+                            "content": message.content
                         })
         return chats
