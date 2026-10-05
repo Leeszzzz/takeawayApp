@@ -1,17 +1,20 @@
 <template>
   <div class="background">
-    <div class="historyContent" v-if="1">
+    <div class="top-bar" style="width: 100%;flex: 100">
+      <button @click="historyShowChange" style="border: none;padding: 10px">消息历史</button>
+    </div>
+    <div class="historyContent" v-if="historyShow">
       <div class="buttonContent">
-        <button style="height: 5vh;width: 15vw;margin: 10px;border: none">←</button>
+        <button style="height: 5vh;width: 15vw;margin: 10px;border: none" @click="historyShowChange">←</button>
       </div>
       <div class="titleContent">
-        <div class="titleName" v-for="(title,i) in titles" :key="i">
+        <div class="titleName" v-for="(title,i) in titles" :key="i" @click="changeChat(title)">
           {{ title.name }}
         </div>
       </div>
     </div>
     <div class="chatContent">
-      <div class="messageContent" v-if="messages">
+      <div class="messageContent" v-if="messages.length">
         <div v-for="(message,i) in messages" :key="i">
           <div v-if="message.type === 'reasoning_content'" class="ReasoningMessage">
             {{ message.content }}
@@ -26,6 +29,9 @@
             {{ message.content }}
           </div>
         </div>
+      </div>
+      <div v-else class="noneContent">
+        发送新消息以开启对话
       </div>
       <div class="textareaContent">
         <textarea class="textarea" v-model="humanMsg"/>
@@ -44,6 +50,7 @@ const messages = ref([])
 const humanMsg = ref()
 const titles = ref([])
 const current_chat_id = ref(null)
+const historyShow = ref(false)
 const user_id = 2
 
 onMounted(async () => {
@@ -81,6 +88,15 @@ async function sendMsg() {
     type: "human",
     content: humanMsg.value
   })
+  //若为新对话
+  if (messages.value.length === 0) {
+    const chatCreateRes = await axios.post("/chat/create", {
+      user_id: user_id,
+      name: humanMsg.value.slice(0, 50)
+    })
+    titles.value.unshift(chatCreateRes.data)
+    current_chat_id.value = chatCreateRes.data.id
+  }
   await fetchEventSource("/agent/chat", {
         method: "POST",
         headers: {
@@ -89,9 +105,9 @@ async function sendMsg() {
         body: JSON.stringify({
           msg: humanMsg.value,
           user_id: user_id,
-          thread_id: current_chat_id.value
+          chat_id: current_chat_id.value
         }),
-        async onopen() {
+        onopen() {
           humanMsg.value = ""
         },
         onmessage(event) {
@@ -101,6 +117,17 @@ async function sendMsg() {
       }
   )
 }
+
+async function changeChat(title) {
+  const res = await axios.get(`/agent/messages/${title.id}`)
+  messages.value = res.data
+  current_chat_id.value = title.id
+}
+
+function historyShowChange() {
+  historyShow.value = !historyShow.value
+  console.log(titles.value)
+}
 </script>
 
 <style scoped>
@@ -108,7 +135,7 @@ async function sendMsg() {
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
 }
 
 .historyContent {
@@ -148,7 +175,7 @@ async function sendMsg() {
 }
 
 .messageContent {
-  flex: 1;
+  flex: 10;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -190,7 +217,17 @@ async function sendMsg() {
   border-radius: 10px;
 }
 
+.noneContent {
+  flex: 10;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
 .textareaContent {
+  flex: 1;
   display: flex;
   flex-direction: row;
   width: 100%;
