@@ -1,7 +1,8 @@
 <template>
   <div class="background">
-    <div class="top-bar" style="width: 100%;flex: 100">
+    <div class="top-bar">
       <button @click="historyShowChange" style="border: none;padding: 10px">消息历史</button>
+      <div>{{ titles.find(title => title.id === current_chat_id)?.name }}</div>
     </div>
     <div class="historyContent" v-if="historyShow">
       <div class="buttonContent">
@@ -128,6 +129,9 @@ function historyShowChange() {
   historyShow.value = !historyShow.value
   console.log(titles.value)
 }
+
+function getTitleByTitleId(title, title_id) {
+}
 </script>
 
 <style scoped>
@@ -136,6 +140,15 @@ function historyShowChange() {
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+
+.top-bar {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10vw;
 }
 
 .historyContent {
@@ -172,6 +185,7 @@ function historyShowChange() {
   width: 100%;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 .messageContent {
@@ -181,6 +195,7 @@ function historyShowChange() {
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+  min-height: 0;
 }
 
 .ReasoningMessage {
