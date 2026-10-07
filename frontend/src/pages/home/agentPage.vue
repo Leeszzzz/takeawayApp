@@ -36,7 +36,7 @@
       </div>
       <div class="textareaContent">
         <textarea class="textarea" v-model="humanMsg"/>
-        <button class="sendBtn" @click="sendMsg">发送</button>
+        <button class="sendBtn" @click="sendMsg" :disabled="isSending">发送</button>
       </div>
     </div>
   </div>
@@ -52,6 +52,7 @@ const humanMsg = ref()
 const titles = ref([])
 const current_chat_id = ref(null)
 const historyShow = ref(false)
+const isSending = ref(false)
 const user_id = 2
 
 onMounted(async () => {
@@ -81,8 +82,10 @@ function addContent(messages, type, data) {
 }
 
 async function sendMsg() {
+  isSending.value = true
   if (!humanMsg.value) {
     alert("发送内容不能为空")
+    isSending.value = false
     return
   }
   messages.value.push({
@@ -114,6 +117,9 @@ async function sendMsg() {
         onmessage(event) {
           addContent(messages, event.event, event.data)
           console.log(event.data)
+        },
+        onclose() {
+          isSending.value = false
         }
       }
   )
@@ -130,8 +136,6 @@ function historyShowChange() {
   console.log(titles.value)
 }
 
-function getTitleByTitleId(title, title_id) {
-}
 </script>
 
 <style scoped>
