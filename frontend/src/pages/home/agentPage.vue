@@ -9,8 +9,9 @@
         <button style="height: 5vh;width: 15vw;margin: 10px;border: none" @click="historyShowChange">←</button>
       </div>
       <div class="titleContent">
-        <div class="titleName" v-for="(title,i) in titles" :key="i" @click="changeChat(title)">
-          {{ title.name }}
+        <div class="titleName" v-for="(title,i) in titles" :key="i">
+          <div @click="changeChat(title)">{{ title.name }}</div>
+          <button @click="generateTitle(title)" style="border: none" :disabled="isGeneratingTitle">重新生成标题</button>
         </div>
       </div>
     </div>
@@ -53,6 +54,7 @@ const titles = ref([])
 const current_chat_id = ref(null)
 const historyShow = ref(false)
 const isSending = ref(false)
+const isGeneratingTitle = ref(false)
 const user_id = 2
 
 onMounted(async () => {
@@ -68,6 +70,7 @@ onMounted(async () => {
     messages.value = res.data
   } else {
     //开启新会话
+    messages.value = []
   }
 })
 
@@ -129,11 +132,21 @@ async function changeChat(title) {
   const res = await axios.get(`/agent/messages/${title.id}`)
   messages.value = res.data
   current_chat_id.value = title.id
+  historyShowChange()
 }
 
 function historyShowChange() {
   historyShow.value = !historyShow.value
-  console.log(titles.value)
+}
+
+async function generateTitle(title) {
+  isGeneratingTitle.value = true
+  const res = await axios.patch("/chat/generate-and-update-name", {
+    chat_id: title.id
+  })
+  const new_title = res.data
+  titles.value[titles.value.findIndex(title => title.id === new_title.id)] = new_title
+  isGeneratingTitle.value = false
 }
 
 </script>
@@ -181,7 +194,10 @@ function historyShowChange() {
 }
 
 .titleName {
-
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .chatContent {
@@ -232,7 +248,7 @@ function historyShowChange() {
   text-align: start;
   margin: 10px;
   padding: 10px;
-  background-color: #f1f1f1;
+  background-color: #cacaca;
   border-radius: 10px;
 }
 

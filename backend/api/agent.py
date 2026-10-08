@@ -13,4 +13,4 @@ def chat(request: Request, req: SendMessage):
 
 @router.get("/messages/{chat_id}")
 def get_messages(request: Request, chat_id):
-    return agent_service.get_messages_by_thread_id(request.app.state.agent, chat_id)
+    return agent_service.get_messages_by_chat_id(request.app.state.agent, chat_id)

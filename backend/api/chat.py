@@ -1,9 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.params import Depends
 from requests import Session
 
 from core.db import get_db
-from schema.chat_schema import CreateChat
+from schema.chat_schema import CreateChat, UpdateChat, GenerateAndUpdateChatName
 from service.chat_service import ChatService
 
 router = APIRouter(prefix="/chat")
@@ -18,3 +18,15 @@ def get_chat(user_id, db: Session = Depends(get_db)):
 @router.post("/create")
 def create_chat(req: CreateChat, db: Session = Depends(get_db)):
     return chat_service.create_chat(req.user_id, req.name, db)
+
+
+@router.patch("/name")
+def update_name(req: UpdateChat, db: Session = Depends(get_db)):
+    return chat_service.update_chat(req.chat_id, req.name, db)
+
+
+@router.patch("/generate-and-update-name")
+def generate_and_set_chat_name(request: Request, req: GenerateAndUpdateChatName, db: Session = Depends(get_db)):
+    agent = request.app.state.agent
+    llm = request.app.state.llm
+    return chat_service.generate_and_update_chat_name(agent, llm, req.chat_id, db)

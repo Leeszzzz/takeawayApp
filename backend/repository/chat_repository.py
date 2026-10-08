@@ -17,3 +17,10 @@ class ChatRepository:
         db.commit()
         db.refresh(chat)
         return chat
+
+    def update_chat_name(self, chat_id, name, db: Session):
+        chat = db.query(Chat).filter(Chat.id == chat_id).first()
+        chat.name = name
+        db.commit()
+        db.refresh(chat)
+        return chat

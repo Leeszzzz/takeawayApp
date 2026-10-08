@@ -46,7 +46,7 @@ class AgentService:
             media_type="text/event-stream",
         )
 
-    def get_messages_by_thread_id(self, agent, chat_id):
+    def get_messages_by_chat_id(self, agent, chat_id):
         config = {
             "configurable": {
                 "thread_id": chat_id

@@ -35,6 +35,7 @@ async def lifespan(app:FastAPI):
         checkpointer=checkpointer
     )
 
+    app.state.llm = llm
     app.state.agent = agent
     app.state.checkpointer = checkpointer
     app.state.chat_conn = conn
