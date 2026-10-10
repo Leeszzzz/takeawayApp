@@ -2,7 +2,7 @@
   <div class="background">
     <div class="top-bar">
       <button @click="historyShowChange" style="border: none;padding: 10px">消息历史</button>
-      <div>{{ titles.find(title => title.id === current_chat_id)?.name }}</div>
+      <div>{{ current_chat_id === -1 ? "新对话" : titles.find(title => title.id === current_chat_id)?.name }}</div>
     </div>
     <div class="historyContent" v-if="historyShow">
       <div class="buttonContent">
@@ -14,6 +14,7 @@
           <button @click="generateTitle(title)" style="border: none" :disabled="isGeneratingTitle">重新生成标题</button>
         </div>
       </div>
+      <button @click="newChat" style="margin:10px;padding:10px;border:none;">新对话</button>
     </div>
     <div class="chatContent">
       <div class="messageContent" v-if="messages.length">
@@ -70,7 +71,7 @@ onMounted(async () => {
     messages.value = res.data
   } else {
     //开启新会话
-    messages.value = []
+    newChat()
   }
 })
 
@@ -85,25 +86,29 @@ function addContent(messages, type, data) {
 }
 
 async function sendMsg() {
+  let isNewChat = false // 仅限测试，后续为chat表中添加name_generated_times字段
   isSending.value = true
   if (!humanMsg.value) {
     alert("发送内容不能为空")
     isSending.value = false
     return
   }
-  messages.value.push({
-    type: "human",
-    content: humanMsg.value
-  })
   //若为新对话
-  if (messages.value.length === 0) {
+  if (current_chat_id.value === -1 && messages.value.length === 0) {
+    isNewChat = true //测试
     const chatCreateRes = await axios.post("/chat/create", {
       user_id: user_id,
       name: humanMsg.value.slice(0, 50)
     })
-    titles.value.unshift(chatCreateRes.data)
-    current_chat_id.value = chatCreateRes.data.id
+    const newTitle = chatCreateRes.data
+    titles.value.unshift(newTitle)
+    current_chat_id.value = newTitle.id
   }
+  // 并入用户消息
+  messages.value.push({
+    type: "human",
+    content: humanMsg.value
+  })
   await fetchEventSource("/agent/chat", {
         method: "POST",
         headers: {
@@ -114,15 +119,21 @@ async function sendMsg() {
           user_id: user_id,
           chat_id: current_chat_id.value
         }),
-        onopen() {
+        async onopen() {
           humanMsg.value = ""
         },
-        onmessage(event) {
+        async onmessage(event) {
           addContent(messages, event.event, event.data)
-          console.log(event.data)
         },
-        onclose() {
+        async onclose() {
           isSending.value = false
+          if (isNewChat) {
+            const titleNameRes = await axios.patch("/chat/generate-and-update-name", {
+              chat_id: current_chat_id.value
+            })
+            const newTitle = titleNameRes.data
+            titles.value[titles.value.findIndex(title => title.id === newTitle.id)] = newTitle
+          }
         }
       }
   )
@@ -144,9 +155,15 @@ async function generateTitle(title) {
   const res = await axios.patch("/chat/generate-and-update-name", {
     chat_id: title.id
   })
-  const new_title = res.data
-  titles.value[titles.value.findIndex(title => title.id === new_title.id)] = new_title
+  const newTitle = res.data
+  titles.value[titles.value.findIndex(title => title.id === newTitle.id)] = newTitle
   isGeneratingTitle.value = false
+}
+
+function newChat() {
+  historyShow.value = false
+  current_chat_id.value = -1
+  messages.value = []
 }
 
 </script>
