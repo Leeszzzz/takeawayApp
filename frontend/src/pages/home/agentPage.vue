@@ -86,7 +86,10 @@ function addContent(messages, type, data) {
 }
 
 async function sendMsg() {
-  let isNewChat = false // 仅限测试，后续为chat表中添加name_generated_times字段
+  let isNewChat = true
+  if (current_chat_id.value !== -1) {
+    isNewChat = false
+  }
   isSending.value = true
   if (!humanMsg.value) {
     alert("发送内容不能为空")
@@ -94,8 +97,7 @@ async function sendMsg() {
     return
   }
   //若为新对话
-  if (current_chat_id.value === -1 && messages.value.length === 0) {
-    isNewChat = true //测试
+  if (current_chat_id.value === -1 && isNewChat) {
     const chatCreateRes = await axios.post("/chat/create", {
       user_id: user_id,
       name: humanMsg.value.slice(0, 50)

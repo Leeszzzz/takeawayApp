@@ -20,6 +20,8 @@ class ChatService:
         return self.repo.update_chat_name(chat_id, name, db)
 
     def generate_and_update_chat_name(self, agent, llm, chat_id, db: Session):
+        if chat_id == -1:
+            return {"error": "错误对话id"}
         config = {
             "configurable": {
                 "thread_id": chat_id

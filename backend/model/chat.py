@@ -9,3 +9,4 @@ class Chat(Base):
     user_id = Column(BigInteger, nullable=False)
     name = Column(String(20), nullable=False)
     archived = Column(Integer, nullable=False, default=0)
+    count = Column(Integer, nullable=False, default=0)
