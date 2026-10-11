@@ -9,8 +9,10 @@
         <button style="height: 5vh;width: 15vw;margin: 10px;border: none" @click="historyShowChange">←</button>
       </div>
       <div class="titleContent">
-        <div class="titleName" v-for="(title,i) in titles" :key="i">
-          <div @click="changeChat(title)">{{ title.name }}</div>
+        <div class="titleNameContent" v-for="(title,i) in titles" :key="i">
+          <div class="titleName" @click="changeChat(title)">
+            {{ title.name }}
+          </div>
           <button @click="generateTitle(title)" style="border: none" :disabled="isGeneratingTitle">重新生成标题</button>
         </div>
       </div>
@@ -188,7 +190,7 @@ function newChat() {
 }
 
 .historyContent {
-  background-color: #fff;
+  background-color: #ffb600;
   display: flex;
   flex-direction: column;
   position: absolute;
@@ -212,11 +214,24 @@ function newChat() {
 
 }
 
-.titleName {
+.titleNameContent {
+  height: 5vh;
+  padding: 5px;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  background-color: rgb(255 145 0 / 0.57);
+  border-radius: 10px;
+}
+
+.titleName {
+  flex: 0 1 auto;
+  max-width: 16ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 5px 10px;
 }
 
 .chatContent {
