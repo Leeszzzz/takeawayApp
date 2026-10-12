@@ -6,6 +6,10 @@
       </div>
       <div class="top-bar-right">
         <div class="top-bar-title">我的订单</div>
+        <div class="top-bar-userInfo">
+          <div class="top-bar-phone">电话：{{ userStore.phone }}</div>
+          <div class="top-bar-address">地址：{{ userStore.address }}</div>
+        </div>
       </div>
     </div>
     <div class="orderContent">
@@ -24,22 +28,24 @@
       </div>
     </div>
     <div class="orderBtns">
-      <button class="cancel" >取消</button>
+      <button class="cancel">取消</button>
       <button class="submit" @click="submit()">确认订单</button>
     </div>
   </div>
 </template>
 
 <script setup>
-import {useRoute, useRouter} from 'vue-router'
+import {useRouter} from 'vue-router'
 import {onMounted, ref} from "vue";
 import axios from "axios";
 import {useOrderStore} from "../../stores/useOrderStore.js";
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
+import {useUserStore} from "../../stores/useUserStore.js";
 
 const router = useRouter()
 const orderStore = useOrderStore()
 const merchantStore = useMerchantStore()
+const userStore = useUserStore()
 const items = ref([])
 const order = ref()
 const dishes = ref([])
@@ -61,13 +67,12 @@ function cancel() {
 }
 
 function submit() {
-  axios.post(`/order/submit`,{
-    order_id:orderStore.order_id
+  axios.post(`/order/submit`, {
+    order_id: orderStore.order_id
   }).then((res) => {
     router.push({
       name: 'menuPage'
     })
-    console.log(res.data)
   })
 }
 </script>
@@ -88,20 +93,27 @@ function submit() {
   background-color: #ff9100;
   display: flex;
   flex-direction: row;
-  flex:1
+  flex: 1
 }
 
 .top-bar-left {
   display: flex;
-  flex:1;
+  flex: 1;
   justify-content: center;
   align-items: center;
 }
 
 .top-bar-right {
   display: flex;
-  flex:3;
+  flex-direction: row;
+  gap: 20px;
+  flex: 3;
   align-items: center;
+}
+
+.top-bar-userInfo {
+  display: flex;
+  flex-direction: column;
 }
 
 .backBtn {
@@ -145,7 +157,7 @@ function submit() {
 .itemInfo {
   display: flex;
   flex-direction: column;
-  margin:10px;
+  margin: 10px;
   gap: 5px;
 }
 
@@ -157,7 +169,7 @@ function submit() {
 .dishPrice {
   font-size: 20px;
   font-weight: bold;
-  color:red;
+  color: red;
 }
 
 .dishNumber {
@@ -168,21 +180,21 @@ function submit() {
   background-color: #ff9100;
   width: 100%;
   display: flex;
-  flex:1
+  flex: 1
 }
 
 .cancel {
-  flex:1;
+  flex: 1;
   border: rgb(255 255 255 / 0.4) 2px solid;
-  margin:10px;
+  margin: 10px;
   background-color: #ff6a00;
   border-radius: 100px;
 }
 
 .submit {
-  flex:3;
+  flex: 3;
   border: rgb(255 255 255 / 0.4) 2px solid;
-  margin:10px;
+  margin: 10px;
   background-color: #ffb600;
   border-radius: 100px;
 }
