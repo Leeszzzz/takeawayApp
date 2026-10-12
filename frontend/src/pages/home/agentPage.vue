@@ -48,8 +48,7 @@
 
 <script setup>
 import {onMounted, ref} from "vue";
-import axios from "axios";
-import {fetchEventSource} from "@microsoft/fetch-event-source";
+import {chatApi, agentApi} from "../../api/index.js";
 
 const messages = ref([])
 const humanMsg = ref()
@@ -61,15 +60,11 @@ const isGeneratingTitle = ref(false)
 const user_id = 2
 
 onMounted(async () => {
-  const chatRes = await axios.get("/chat", {
-    params: {
-      user_id: user_id
-    }
-  })
+  const chatRes = await chatApi.getChatsByUserId(user_id)
   titles.value = chatRes.data
   if (titles.value.length > 0) {
     current_chat_id.value = titles.value[0].id
-    const res = await axios.get(`/agent/messages/${current_chat_id.value}`)
+    const res = await agentApi.getMessagesByChatId(current_chat_id.value)
     messages.value = res.data
   } else {
     //开启新会话
@@ -100,10 +95,7 @@ async function sendMsg() {
   }
   //若为新对话
   if (current_chat_id.value === -1 && isNewChat) {
-    const chatCreateRes = await axios.post("/chat/create", {
-      user_id: user_id,
-      name: humanMsg.value.slice(0, 50)
-    })
+    const chatCreateRes = await chatApi.createChat(user_id, humanMsg.value.slice(0, 50))
     const newTitle = chatCreateRes.data
     titles.value.unshift(newTitle)
     current_chat_id.value = newTitle.id
@@ -113,16 +105,11 @@ async function sendMsg() {
     type: "human",
     content: humanMsg.value
   })
-  await fetchEventSource("/agent/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          msg: humanMsg.value,
-          user_id: user_id,
-          chat_id: current_chat_id.value
-        }),
+  await agentApi.streamChat({
+        msg: humanMsg.value,
+        user_id: user_id,
+        chat_id: current_chat_id.value
+      }, {
         async onopen() {
           humanMsg.value = ""
         },
@@ -132,9 +119,7 @@ async function sendMsg() {
         async onclose() {
           isSending.value = false
           if (isNewChat) {
-            const titleNameRes = await axios.patch("/chat/generate-and-update-name", {
-              chat_id: current_chat_id.value
-            })
+            const titleNameRes = await chatApi.generateAndUpdateChatName(current_chat_id.value)
             const newTitle = titleNameRes.data
             titles.value[titles.value.findIndex(title => title.id === newTitle.id)] = newTitle
           }
@@ -144,7 +129,7 @@ async function sendMsg() {
 }
 
 async function changeChat(title) {
-  const res = await axios.get(`/agent/messages/${title.id}`)
+  const res = await agentApi.getMessagesByChatId(title.id)
   messages.value = res.data
   current_chat_id.value = title.id
   historyShowChange()
@@ -156,9 +141,7 @@ function historyShowChange() {
 
 async function generateTitle(title) {
   isGeneratingTitle.value = true
-  const res = await axios.patch("/chat/generate-and-update-name", {
-    chat_id: title.id
-  })
+  const res = await chatApi.generateAndUpdateChatName(title.id)
   const newTitle = res.data
   titles.value[titles.value.findIndex(title => title.id === newTitle.id)] = newTitle
   isGeneratingTitle.value = false

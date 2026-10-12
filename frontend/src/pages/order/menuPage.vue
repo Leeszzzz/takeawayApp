@@ -49,7 +49,7 @@
 <script setup>
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
-import axios from "axios";
+import {dishApi, merchantApi, orderApi} from "../../api/index.js";
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
 import {useDishStore} from "../../stores/useDishStore.js";
 import {useOrderStore} from "../../stores/useOrderStore.js";
@@ -68,21 +68,18 @@ const items = ref([])
 const user_id = 2
 
 onMounted(async() => {
-  const dishRes = await axios.get(`/dish/merchant/${merchantStore.merchant_id}`)
+  const dishRes = await dishApi.getDishByMerchantId(merchantStore.merchant_id)
   dishes.value = dishRes.data
   insightDishes.value = dishRes.data
 
-  const merchantRes = await axios.get(`/merchant/${merchantStore.merchant_id}`)
+  const merchantRes = await merchantApi.getMerchantById(merchantStore.merchant_id)
   merchantInfo.value = merchantRes.data
 
-  const orderRes = await axios.post(`/order/order-by-user-merchant`, {
-    user_id: user_id,
-    merchant_id: merchantInfo.value.id
-  })
+  const orderRes = await orderApi.getOrderByUserAndMerchant(user_id, merchantInfo.value.id)
   order.value = orderRes.data
 
   if(order.value) {
-    const itemRes = await axios.get(`/order/${order.value.id}/item`)
+    const itemRes = await orderApi.getItemsByOrderId(order.value.id)
     items.value = itemRes.data
   }
 
@@ -108,22 +105,14 @@ function changeType(dishType) {
 
 
 function countAdd(dish_id) {
-  axios.post(`/order/item/add`, {
-    user_id: user_id,
-    merchant_id: merchantInfo.value.id,
-    dish_id: dish_id
-  }).then(res => {
+  orderApi.addOrderItem(user_id, merchantInfo.value.id, dish_id).then(res => {
     items.value = res.data
     console.log(res.data)
   })
 }
 
 function countSub(dish_id) {
-  axios.post(`/order/item/sub`, {
-    user_id: user_id,
-    merchant_id: merchantInfo.value.id,
-    dish_id: dish_id
-  }).then(res => {
+  orderApi.subOrderItem(user_id, merchantInfo.value.id, dish_id).then(res => {
     items.value = res.data
   })
 }

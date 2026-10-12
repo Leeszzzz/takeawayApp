@@ -37,7 +37,7 @@
 <script setup>
 import {useRouter} from 'vue-router'
 import {onMounted, ref} from "vue";
-import axios from "axios";
+import {dishApi, orderApi} from "../../api/index.js";
 import {useOrderStore} from "../../stores/useOrderStore.js";
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
 import {useUserStore} from "../../stores/useUserStore.js";
@@ -51,12 +51,12 @@ const order = ref()
 const dishes = ref([])
 
 onMounted(() => {
-  axios.get(`/dish/merchant/${merchantStore.merchant_id}`).then((res) => {
+  dishApi.getDishByMerchantId(merchantStore.merchant_id).then((res) => {
     dishes.value = res.data
-    return axios.get(`/order/${orderStore.order_id}`)
+    return orderApi.getOrderById(orderStore.order_id)
   }).then((res) => {
     order.value = res.data
-    return axios.get(`/order/${orderStore.order_id}/item`)
+    return orderApi.getItemsByOrderId(orderStore.order_id)
   }).then((res) => {
     items.value = res.data
   })
@@ -67,9 +67,7 @@ function cancel() {
 }
 
 function submit() {
-  axios.post(`/order/submit`, {
-    order_id: orderStore.order_id
-  }).then((res) => {
+  orderApi.submitOrder(orderStore.order_id).then((res) => {
     router.push({
       name: 'menuPage'
     })

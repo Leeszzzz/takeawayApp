@@ -25,7 +25,7 @@
 
 <script setup>
 import {ref, onMounted} from 'vue';
-import axios from 'axios'
+import {dishApi, classificationApi} from "../../api/index.js"
 import {useRouter} from 'vue-router'
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
 
@@ -36,10 +36,10 @@ const dishes = ref([]);
 const classifications = ref([])
 
 onMounted(() => {
-      axios.get("/dish").then((res) => {
+      dishApi.getDishAll().then((res) => {
         dishes.value = res.data;
       })
-      axios.get("/classification").then((res) => {
+      classificationApi.getClassifications().then((res) => {
         classifications.value = res.data;
       })
     }
@@ -47,11 +47,7 @@ onMounted(() => {
 
 async function search(search_content) {
   if(!search_content || !search_content.trim()){return}
-  const res = await axios.get("/dish/like",{
-    params:{
-      name:search_content.trim()
-    }
-  })
+  const res = await dishApi.searchDishByName(search_content.trim())
   dishes.value = res.data
 }
 

@@ -13,7 +13,7 @@
 <script setup>
 import {useRoute,useRouter} from "vue-router";
 import {onMounted, ref} from "vue";
-import axios from "axios";
+import {dishApi} from "../../api/index.js";
 import {useDishStore} from "../../stores/useDishStore.js";
 
 const router = useRouter();
@@ -21,7 +21,7 @@ const dishStore = useDishStore()
 const dish = ref()
 
 onMounted(() => {
-  axios.get(`/dish/${dishStore.dish_id}`).then(res => {
+  dishApi.getDishById(dishStore.dish_id).then(res => {
     dish.value = res.data;
   })
 })
