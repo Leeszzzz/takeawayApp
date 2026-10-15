@@ -7,5 +7,12 @@ export const useUserStore = defineStore('user', () => {
     const phone = ref(null)
     const address = ref(null)
 
-    return {user_id, name, phone, address}
+    function setUser(user) {
+        user_id.value = user.user_id
+        name.value = user.name
+        phone.value = user.phone
+        address.value = user.address
+    }
+
+    return {user_id, name, phone, address, setUser}
 })

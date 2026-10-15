@@ -26,16 +26,24 @@
 <script setup>
 import {onMounted, ref} from "vue";
 import {useUserStore} from "../../stores/useUserStore.js";
+import {useRouter} from "vue-router"
 
 const userStore = useUserStore();
+const router = useRouter();
+
 onMounted(async ()=>{
-  //硬编码测试
-  userStore.id = 2
-  userStore.code = 10002
-  userStore.name = "testName"
-  userStore.address = "testAddress"
-  userStore.phone = "testPhone"
-  userStore.avatar = null
+  // //硬编码测试
+  // userStore.id = 2
+  // userStore.code = 10002
+  // userStore.name = "testName"
+  // userStore.address = "testAddress"
+  // userStore.phone = "testPhone"
+  // userStore.avatar = null
+  if(!userStore.id){
+    router.push({
+      name: "loginPage"
+    });
+  }
 })
 
 </script>

@@ -194,7 +194,6 @@ function newChat() {
   width: 100%;
   gap: 5px;
   overflow-y: auto;
-
 }
 
 .titleNameContent {
