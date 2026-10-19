@@ -17,3 +17,7 @@ export function searchDishByName(name) {
         params: {name}
     });
 }
+
+export function getDishByClassificationId(classification_id) {
+    return request.get(`/dish/classification/${classification_id}`);
+}

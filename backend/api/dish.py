@@ -24,3 +24,7 @@ def get_dish_by_dish_id(dish_id,db:Session = Depends(get_db)):
 def get_dish_by_merchant_id(merchant_id,db:Session = Depends(get_db)):
     return dish_service.get_dish_by_merchant_id(merchant_id,db)
 
+@router.get("/classification/{classification_id}")
+def get_dish_by_classification_id(classification_id,db:Session = Depends(get_db)):
+    return dish_service.get_dish_by_classification_id(classification_id,db)
+

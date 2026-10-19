@@ -5,8 +5,8 @@
       <button class="searchBtn" ref="searchBtn" @click="search(searchContent)">搜索</button>
     </div>
     <div class="classification">
-      <div class="classificationContent" v-for="(clsContent,i) in classifications" :key="i">
-        <p class="classificationName">{{ clsContent.name }}</p>
+      <div class="classificationContent" v-for="(classification,i) in classifications" :key="i">
+        <p class="classificationName" @click="toFilteredDishPage(classification.id)">{{ classification.name }}</p>
       </div>
     </div>
     <div class="dishes-scroll">
@@ -28,9 +28,11 @@ import {ref, onMounted} from 'vue';
 import {dishApi, classificationApi} from "../../api/index.js"
 import {useRouter} from 'vue-router'
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
+import {useClassificationStore} from "../../stores/useClassificationStore.js";
 
 const router = useRouter()
 const merchantStore = useMerchantStore()
+const classificationStore = useClassificationStore()
 const searchContent = ref();
 const dishes = ref([]);
 const classifications = ref([])
@@ -55,6 +57,13 @@ function toMenu(dish) {
   merchantStore.merchant_id = dish.merchant_id
   router.push({
     name: "menuPage"
+  })
+}
+
+function toFilteredDishPage(classification_id) {
+  classificationStore.classification_id = classification_id
+  router.push({
+    name: "filteredDishPage"
   })
 }
 </script>

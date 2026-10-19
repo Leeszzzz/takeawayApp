@@ -9,6 +9,7 @@ import menuPage from "../pages/order/menuPage.vue"
 import orderPage from "../pages/order/orderPage.vue"
 import loginPage from "../pages//login/login.vue"
 import registerPage from "../pages/login/register.vue"
+import filteredDishPage from "../pages/order/filteredDishPage.vue";
 
 const routes = [
     {path: "/", redirect: "/page"},
@@ -24,7 +25,8 @@ const routes = [
     },
     {path: "/page/login", component: loginPage, name: "loginPage"},
     {path: "/page/register", component: registerPage, name: "registerPage"},
-    {path: "/page/order", component: dishPage, name: "dishPage"},
+    {path: "/page/dish", component: dishPage, name: "dishPage"},
+    {path: "/page/filteredDish",component: filteredDishPage, name: "filteredDishPage"},
     {path: "/page/menu", component: menuPage, name: "menuPage"},
     {path: "/page/order", component: orderPage, name: "orderPage"},
 ]
