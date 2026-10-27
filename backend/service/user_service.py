@@ -38,4 +38,5 @@ class UserService:
         return {
             "access_token": create_access_token(user.id),
             "token_type": "bearer",
+            "user": user,
         }

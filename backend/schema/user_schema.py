@@ -20,8 +20,10 @@ class UserOut(BaseModel):
     phone: str | None
     address: str | None
     avatar: str | None
+    model_config = {"from_attributes": True}
 
 
-class TokenOut(BaseModel):
+class LoginOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    user: UserOut

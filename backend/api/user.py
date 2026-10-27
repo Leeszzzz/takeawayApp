@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends
-from lark_oapi.api.attendance.v1 import UserOut
 from sqlalchemy.orm import Session
 from core.db import get_db
 from core.deps import CurrentUser
-from schema.user_schema import TokenOut, RegisterIn, LoginIn
+from schema.user_schema import UserOut, RegisterIn, LoginIn, LoginOut
 from service.user_service import *
 
 router = APIRouter(prefix="/user")
@@ -20,7 +19,7 @@ def register(req: RegisterIn, db: Session = Depends(get_db)):
     return user_service.register(req, db)
 
 
-@router.post("/login", response_model=TokenOut)
+@router.post("/login", response_model=LoginOut)
 def login(req: LoginIn, db: Session = Depends(get_db)):
     return user_service.login(req, db)
 
@@ -33,6 +32,7 @@ def me(user_id: CurrentUser, db: Session = Depends(get_db)):
     return user
 
 
+# 即将弃用
 @router.get("/{user_id}")
 def get_user_by_code(user_id, db: Session = Depends(get_db)):
     return user_service.get_user_by_user_id(user_id, db)

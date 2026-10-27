@@ -47,9 +47,11 @@
 </template>
 
 <script setup>
-import {onMounted, ref} from "vue";
+import {onMounted, reactive, ref} from "vue";
 import {chatApi, agentApi} from "../../api/index.js";
+import {useUserStore} from "../../stores/useUserStore.js";
 
+const userStore = useUserStore()
 const messages = ref([])
 const humanMsg = ref()
 const titles = ref([])
@@ -57,7 +59,7 @@ const current_chat_id = ref(null)
 const historyShow = ref(false)
 const isSending = ref(false)
 const isGeneratingTitle = ref(false)
-const user_id = 2
+const user_id = userStore.user_id;
 
 onMounted(async () => {
   const chatRes = await chatApi.getChatsByUserId(user_id)

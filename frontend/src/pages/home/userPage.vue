@@ -1,21 +1,22 @@
 <template>
   <div class="mainContent">
-    <div class="userInfoContent" v-if="userStore">
+    <div class="userInfoContent" v-if="userStore.isLoggedIn && userStore.user">
       <div class="userInfos">
         <div class="avatarContainer">
           <img class="avatar" :src="'/images'+userStore.avatar" alt="未找到图片信息"/>
         </div>
         <div class="infosContainer">
-          <div class="info">昵称：{{ userStore.name }}</div>
-          <div class="info">ID：{{ userStore.code }}</div>
-          <div class="info">电话：{{ userStore.phone }}</div>
+          <div class="info">昵称：{{ userStore.user.name }}</div>
+          <div class="info">ID：{{ userStore.user.code }}</div>
+          <div class="info">电话：{{ userStore.user.phone }}</div>
         </div>
       </div>
       <div class="settings">
-        <div class="setting">收货地址：{{userStore.address}}</div>
+        <div class="setting">收货地址：{{userStore.user.address}}</div>
         <div class="setting">个人信息：userInfo</div>
         <div class="setting">软件信息：softwareInfo</div>
       </div>
+      <button @click="logout">退出登录</button>
     </div>
     <div v-else class="beforeLogin">
       请先登录
@@ -32,19 +33,19 @@ const userStore = useUserStore();
 const router = useRouter();
 
 onMounted(async ()=>{
-  // //硬编码测试
-  // userStore.id = 2
-  // userStore.code = 10002
-  // userStore.name = "testName"
-  // userStore.address = "testAddress"
-  // userStore.phone = "testPhone"
-  // userStore.avatar = null
-  if(!userStore.id){
+  if(!userStore.isLoggedIn){
     router.push({
       name: "loginPage"
     });
   }
 })
+
+function logout(){
+  userStore.logout();
+  router.push({
+    name: "loginPage"
+  })
+}
 
 </script>
 

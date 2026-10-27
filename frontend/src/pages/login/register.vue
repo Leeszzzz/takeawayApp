@@ -7,15 +7,15 @@
         <table class="loginTable">
           <tr>
             <td>手机号：</td>
-            <td><input class="phone" v-model="phone"></td>
+            <td><input class="phone" v-model="form.phone"></td>
           </tr>
           <tr>
             <td>密码：</td>
-            <td><input class="password" v-model="password"></td>
+            <td><input class="password" v-model="form.password"></td>
           </tr>
           <tr>
             <td>确认密码：</td>
-            <td><input class="password" v-model="confirmPassword"></td>
+            <td><input class="password" v-model="form.confirmPassword"></td>
           </tr>
         </table>
       </div>
@@ -31,15 +31,19 @@
 import {useRouter} from "vue-router";
 import {ref} from "vue";
 import {useUserStore} from "../../stores/useUserStore.js";
+import {userApi} from "../../api/index.js";
 
 const router = useRouter();
 const userStore = useUserStore();
-const phone = ref("")
-const password = ref("")
+const form = ref({
+  phone: "",
+  password: "",
+  confirmPassword: "",
+})
 const confirmPassword = ref("")
 
 function checkPassword(password) {
-  if(password.length < 8) {
+  if (password.length < 8) {
     alert("密码长度必须大于8位")
     return false;
   }
@@ -47,15 +51,20 @@ function checkPassword(password) {
   return true;
 }
 
-function register() {
-  if(password.value !== confirmPassword.value){
+async function register() {
+  if (form.value.password !== form.value.confirmPassword) {
     alert("输入的两次密码必须相同!")
     return;
   }
-  if(!checkPassword(password.value)){
+  if (!checkPassword(form.value.password)) {
     return;
   }
   //注册请求
+  const registerRes = await userApi.register(form.value.phone,form.value.password)
+  //注册完后重新登录
+  router.push({
+    name: "loginPage"
+  })
 }
 
 function login() {

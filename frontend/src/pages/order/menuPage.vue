@@ -53,8 +53,10 @@ import {dishApi, merchantApi, orderApi} from "../../api/index.js";
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
 import {useDishStore} from "../../stores/useDishStore.js";
 import {useOrderStore} from "../../stores/useOrderStore.js";
+import {useUserStore} from "../../stores/useUserStore.js";
 
 const router = useRouter();
+const userStore = useUserStore();
 const merchantStore = useMerchantStore();
 const dishStore = useDishStore();
 const orderStore = useOrderStore();
@@ -63,9 +65,7 @@ const insightDishes = ref()
 const merchantInfo = ref()
 const order = ref()
 const items = ref([])
-
-//硬编码测试
-const user_id = 2
+const user_id = userStore.user_id;
 
 onMounted(async() => {
   const dishRes = await dishApi.getDishByMerchantId(merchantStore.merchant_id)

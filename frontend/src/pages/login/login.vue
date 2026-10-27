@@ -7,11 +7,11 @@
         <table class="loginTable">
           <tr>
             <td>手机号：</td>
-            <td><input class="phone"></td>
+            <td><input class="phone" v-model="form.phone"></td>
           </tr>
           <tr>
             <td>密码：</td>
-            <td><input class="password"></td>
+            <td><input class="password" v-model="form.password"></td>
           </tr>
         </table>
       </div>
@@ -25,8 +25,17 @@
 
 <script setup>
 import {useRouter} from "vue-router";
+import {useUserStore} from "../../stores/useUserStore.js";
+import {userApi} from "../../api/index.js";
+import {ref} from "vue";
 
+const userStore = useUserStore();
 const router = useRouter();
+
+const form = ref({
+  phone: "",
+  password: "",
+})
 
 function register() {
   router.push({
@@ -34,8 +43,15 @@ function register() {
   })
 }
 
-function login() {
+async function login() {
   //登录请求
+  const loginRes = await userApi.login(form.value.phone, form.value.password)
+  const token = loginRes.data.access_token
+  const user = loginRes.data.user
+  userStore.setAuth(token, user)
+  router.push({
+    name: "userPage"
+  })
 }
 
 </script>

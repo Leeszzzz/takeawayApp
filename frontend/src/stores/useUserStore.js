@@ -1,18 +1,26 @@
 import {defineStore} from "pinia";
-import {ref} from "vue";
+import {computed, ref} from "vue";
 
 export const useUserStore = defineStore('user', () => {
-    const user_id = ref(null)
-    const name = ref(null)
-    const phone = ref(null)
-    const address = ref(null)
+    const token = ref(localStorage.getItem("token") || null)
+    const user = ref(JSON.parse(localStorage.getItem("user")) || null)
 
-    function setUser(user) {
-        user_id.value = user.user_id
-        name.value = user.name
-        phone.value = user.phone
-        address.value = user.address
+    const isLoggedIn = computed(() => !!token.value)
+    const user_id = computed(() => user.value?.id ?? null)
+
+    function setAuth(newToken, newUser) {
+        token.value = newToken;
+        user.value = newUser;
+        localStorage.setItem("token", token.value);
+        localStorage.setItem("user", JSON.stringify(newUser));
     }
 
-    return {user_id, name, phone, address, setUser}
+    function logout() {
+        token.value = null;
+        user.value = null;
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+    }
+
+    return {token, user, isLoggedIn, user_id, setAuth, logout};
 })
