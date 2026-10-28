@@ -11,8 +11,11 @@ class OrderInfoRepository:
     def get_order_ids_by_user_id(self, user_id, db):
         return db.query(OrderInfo.id).filter(OrderInfo.user_id == user_id).all()
 
-    def get_order_info_by_id(self, order_id, db):
-        return db.query(OrderInfo).filter(OrderInfo.id == order_id).first()
+    def get_order_by_order_id_and_user_id(self, order_id, user_id, db):
+        return db.query(OrderInfo).filter(
+            OrderInfo.id == order_id,
+            OrderInfo.user_id == user_id,
+        ).first()
 
     def get_order_by_user_id_and_merchant_id(self, user_id, merchant_id, db):
         order = db.query(OrderInfo).filter(
@@ -41,9 +44,10 @@ class OrderInfoRepository:
         db.refresh(order)
         return order
 
-    def submit_order(self, order_id, db):
+    def submit_order(self, order_id, user_id, db):
         order = db.query(OrderInfo).filter(
             OrderInfo.id == order_id,
+            OrderInfo.user_id == user_id,
             OrderInfo.status == 1
         ).first()
         if order:

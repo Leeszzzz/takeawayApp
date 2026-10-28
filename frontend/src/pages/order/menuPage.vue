@@ -75,7 +75,7 @@ onMounted(async() => {
   const merchantRes = await merchantApi.getMerchantById(merchantStore.merchant_id)
   merchantInfo.value = merchantRes.data
 
-  const orderRes = await orderApi.getOrderByUserAndMerchant(user_id, merchantInfo.value.id)
+  const orderRes = await orderApi.getOrderByUserAndMerchant(merchantInfo.value.id)
   order.value = orderRes.data
 
   if(order.value) {
@@ -105,14 +105,14 @@ function changeType(dishType) {
 
 
 function countAdd(dish_id) {
-  orderApi.addOrderItem(user_id, merchantInfo.value.id, dish_id).then(res => {
+  orderApi.addOrderItem(merchantInfo.value.id, dish_id).then(res => {
     items.value = res.data
     console.log(res.data)
   })
 }
 
 function countSub(dish_id) {
-  orderApi.subOrderItem(user_id, merchantInfo.value.id, dish_id).then(res => {
+  orderApi.subOrderItem(merchantInfo.value.id, dish_id).then(res => {
     items.value = res.data
   })
 }

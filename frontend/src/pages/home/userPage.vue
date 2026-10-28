@@ -12,11 +12,11 @@
         </div>
       </div>
       <div class="settings">
-        <div class="setting">收货地址：{{userStore.user.address}}</div>
+        <div class="setting">收货地址：{{ userStore.user.address }}</div>
         <div class="setting">个人信息：userInfo</div>
         <div class="setting">软件信息：softwareInfo</div>
+        <button @click="logout" style="height: 5vh;width: 50vw;border: none;align-self: center;">退出登录</button>
       </div>
-      <button @click="logout">退出登录</button>
     </div>
     <div v-else class="beforeLogin">
       请先登录
@@ -32,15 +32,15 @@ import {useRouter} from "vue-router"
 const userStore = useUserStore();
 const router = useRouter();
 
-onMounted(async ()=>{
-  if(!userStore.isLoggedIn){
+onMounted(async () => {
+  if (!userStore.isLoggedIn) {
     router.push({
       name: "loginPage"
     });
   }
 })
 
-function logout(){
+function logout() {
   userStore.logout();
   router.push({
     name: "loginPage"
@@ -103,6 +103,7 @@ function logout(){
 
 .setting {
   display: flex;
+  height: 5vh;
   padding: 3%;
 }
 

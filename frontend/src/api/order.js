@@ -1,7 +1,7 @@
 import request from "./request.js";
 
-export function getOrdersByUserId(userId) {
-    return request.get(`/order/user/${userId}`);
+export function getOrdersByUserId() {
+    return request.get(`/order/user`);
 }
 
 export function getOrderById(orderId) {
@@ -12,24 +12,21 @@ export function getItemsByOrderId(orderId) {
     return request.get(`/order/${orderId}/item`);
 }
 
-export function getOrderByUserAndMerchant(userId, merchantId) {
+export function getOrderByUserAndMerchant(merchantId) {
     return request.post("/order/order-by-user-merchant", {
-        user_id: userId,
         merchant_id: merchantId
     });
 }
 
-export function addOrderItem(userId, merchantId, dishId) {
+export function addOrderItem(merchantId, dishId) {
     return request.post("/order/item/add", {
-        user_id: userId,
         merchant_id: merchantId,
         dish_id: dishId
     });
 }
 
-export function subOrderItem(userId, merchantId, dishId) {
+export function subOrderItem(merchantId, dishId) {
     return request.post("/order/item/sub", {
-        user_id: userId,
         merchant_id: merchantId,
         dish_id: dishId
     });

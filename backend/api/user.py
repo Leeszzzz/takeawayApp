@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from core.db import get_db
-from core.deps import CurrentUser
+from core.deps import CurrentUserId
 from schema.user_schema import UserOut, RegisterIn, LoginIn, LoginOut
 from service.user_service import *
 
@@ -25,7 +25,7 @@ def login(req: LoginIn, db: Session = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserOut)
-def me(user_id: CurrentUser, db: Session = Depends(get_db)):
+def me(user_id: CurrentUserId, db: Session = Depends(get_db)):
     user = user_service.get_user_by_user_id(user_id, db)
     if not user:
         raise HTTPException(404, "用户不存在")

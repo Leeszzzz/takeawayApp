@@ -5,11 +5,21 @@ from model.order_item import OrderItem
 
 class OrderItemRepository:
 
-    def get_item_by_id(self, item_id, db):
-        return db.query(OrderItem).filter(OrderItem.id == item_id).first()
+    def get_item_by_item_id_and_user_id(self, item_id, user_id, db):
+        return (db.query(OrderItem)
+                .join(OrderInfo, OrderInfo.id == OrderItem.order_id)
+                .filter(
+            OrderInfo.user_id == user_id,
+            OrderItem.id == item_id,
+        ).first())
 
-    def get_items_by_order_id(self, order_id, db):
-        return db.query(OrderItem).filter(OrderItem.order_id == order_id).all()
+    def get_items_by_order_id_and_user_id(self, order_id, user_id, db):
+        return (db.query(OrderItem)
+                .join(OrderInfo, OrderInfo.id == OrderItem.order_id)
+                .filter(
+            OrderInfo.user_id == user_id,
+            OrderItem.order_id == order_id,
+        ).all())
 
     def get_item_by_order_id_and_dish_id(self, order_id, dish_id, db):
         return db.query(OrderItem).filter(
