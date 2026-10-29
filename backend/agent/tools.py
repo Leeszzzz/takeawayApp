@@ -36,7 +36,7 @@ def query_items_by_order_id(order_id, runtime: ToolRuntime[UserContext]):
         user_id = runtime.context.user_id
         order = order_service.get_order_by_user_id_and_order_id(user_id, order_id, db)
         if order:
-            items = order_service.get_items_by_order_id(order_id, db)
+            items = order_service.get_items_by_order_id(order_id, user_id, db)
             return list(item.to_dict() for item in items)
         else:
             return "订单不存在或无权访问"

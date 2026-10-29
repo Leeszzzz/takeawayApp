@@ -7,8 +7,8 @@
       <div class="top-bar-right">
         <div class="top-bar-title">我的订单</div>
         <div class="top-bar-userInfo">
-          <div class="top-bar-phone">电话：{{ userStore.phone }}</div>
-          <div class="top-bar-address">地址：{{ userStore.address }}</div>
+          <div class="top-bar-phone">电话：{{ userStore.user.phone }}</div>
+          <div class="top-bar-address">地址：{{ userStore.user.address }}</div>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from langchain_core.messages import HumanMessage
 from sqlalchemy.orm import Session
-
+from model.chat import Chat
 from core.db import SessionLocal
 from repository.chat_repository import ChatRepository
 
@@ -16,10 +16,17 @@ class ChatService:
     def create_chat(self, user_id, name, db: Session):
         return self.repo.create_chat(user_id, name, db)
 
-    def update_chat(self, chat_id, name, db: Session):
-        return self.repo.update_chat_name(chat_id, name, db)
+    def update_chat(self, chat_id, name, user_id, db: Session):
+        return self.repo.update_chat_name(chat_id, name, user_id, db)
 
-    def generate_and_update_chat_name(self, agent, llm, chat_id, db: Session):
+    def generate_and_update_chat_name(self, agent, llm, chat_id, user_id, db: Session):
+        with SessionLocal() as session:
+            chat = session.query(Chat).filter(
+                Chat.id == chat_id,
+                Chat.user_id == user_id
+            ).first()
+            if not chat:
+                return None
         if chat_id == -1:
             return {"error": "错误对话id"}
         config = {
@@ -42,6 +49,6 @@ class ChatService:
                                   )
             res = llm.invoke([*messages, prompt])
             name = res.content
-            return self.repo.update_chat_name(chat_id, name, db)
+            return self.repo.update_chat_name(chat_id, name, user_id, db)
         else:
             return {"error": "未找到对话资源"}

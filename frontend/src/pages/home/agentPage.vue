@@ -59,10 +59,9 @@ const current_chat_id = ref(null)
 const historyShow = ref(false)
 const isSending = ref(false)
 const isGeneratingTitle = ref(false)
-const user_id = userStore.user_id;
 
 onMounted(async () => {
-  const chatRes = await chatApi.getChatsByUserId(user_id)
+  const chatRes = await chatApi.getChats()
   titles.value = chatRes.data
   if (titles.value.length > 0) {
     current_chat_id.value = titles.value[0].id
@@ -97,7 +96,7 @@ async function sendMsg() {
   }
   //若为新对话
   if (current_chat_id.value === -1 && isNewChat) {
-    const chatCreateRes = await chatApi.createChat(user_id, humanMsg.value.slice(0, 50))
+    const chatCreateRes = await chatApi.createChat(humanMsg.value.slice(0, 50))
     const newTitle = chatCreateRes.data
     titles.value.unshift(newTitle)
     current_chat_id.value = newTitle.id
@@ -109,9 +108,10 @@ async function sendMsg() {
   })
   await agentApi.streamChat({
         msg: humanMsg.value,
-        user_id: user_id,
         chat_id: current_chat_id.value
-      }, {
+      },
+      userStore.token,
+      {
         async onopen() {
           humanMsg.value = ""
         },

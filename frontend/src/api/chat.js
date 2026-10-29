@@ -1,14 +1,11 @@
 import request from "./request.js";
 
-export function getChatsByUserId(userId) {
-    return request.get("/chat", {
-        params: {user_id: userId}
-    });
+export function getChats() {
+    return request.get("/chat");
 }
 
-export function createChat(userId, name) {
+export function createChat(name) {
     return request.post("/chat/create", {
-        user_id: userId,
         name: name
     });
 }

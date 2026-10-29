@@ -18,8 +18,11 @@ class ChatRepository:
         db.refresh(chat)
         return chat
 
-    def update_chat_name(self, chat_id, name, db: Session):
-        chat = db.query(Chat).filter(Chat.id == chat_id).first()
+    def update_chat_name(self, chat_id, name, user_id, db: Session):
+        chat = db.query(Chat).filter(
+            Chat.id == chat_id,
+            Chat.user_id == user_id
+        ).first()
         chat.name = name
         chat.count = chat.count + 1
         db.commit()

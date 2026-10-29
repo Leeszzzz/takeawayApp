@@ -1,5 +1,8 @@
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import HumanMessage
+
+from core.db import SessionLocal
+from model.chat import Chat
 from schema.agent_schema import UserContext
 from service.dish_service import DishService
 from service.order_service import OrderService
@@ -46,7 +49,15 @@ class AgentService:
             media_type="text/event-stream",
         )
 
-    def get_messages_by_chat_id(self, agent, chat_id):
+    def get_messages_by_chat_id(self, agent, chat_id, user_id):
+        with SessionLocal() as db:
+            chat = db.query(Chat).filter(
+                Chat.id == chat_id,
+                Chat.user_id == user_id
+            ).first()
+            if not chat:
+                return None
+
         config = {
             "configurable": {
                 "thread_id": chat_id
