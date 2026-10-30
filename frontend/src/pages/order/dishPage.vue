@@ -3,7 +3,7 @@
     <div class="backContent">
       <button class="backBtn" @click="backBtn">⬅</button>
     </div>
-    <img class="dishImg" :src="'/images'+dish.image" alt=""/>
+    <img class="dishImg" :src="dish.image" alt=""/>
     <div class="dishName">{{dish.name}}</div>
     <div class="dishPrice">{{dish.price+"￥"}}</div>
     <div class="dishInfo">{{dish.info}}</div>

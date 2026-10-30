@@ -3,7 +3,7 @@
     <div class="userInfoContent" v-if="userStore.isLoggedIn && userStore.user">
       <div class="userInfos">
         <div class="avatarContainer">
-          <img class="avatar" :src="'/images'+userStore.avatar" alt="未找到图片信息"/>
+          <img class="avatar" :src="userStore.user.avatar ?? null" alt="未找到图片信息"/>
         </div>
         <div class="infosContainer">
           <div class="info">昵称：{{ userStore.user.name }}</div>
@@ -15,6 +15,7 @@
         <div class="setting">收货地址：{{ userStore.user.address }}</div>
         <div class="setting">个人信息：userInfo</div>
         <div class="setting">软件信息：softwareInfo</div>
+        <button @click="toInfoPage" style="height: 5vh;width: 50vw;border: none;align-self: center;">修改个人信息</button>
         <button @click="logout" style="height: 5vh;width: 50vw;border: none;align-self: center;">退出登录</button>
       </div>
     </div>
@@ -44,6 +45,12 @@ function logout() {
   userStore.logout();
   router.push({
     name: "loginPage"
+  })
+}
+
+function toInfoPage() {
+  router.push({
+    name: "userInfoPage",
   })
 }
 
@@ -99,12 +106,13 @@ function logout() {
   width: 100%;
   align-items: flex-start;
   justify-content: flex-start;
+  gap: 10px;
 }
 
 .setting {
   display: flex;
   height: 5vh;
-  padding: 3%;
+  padding-left: 3%;
 }
 
 * {

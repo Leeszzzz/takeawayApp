@@ -24,7 +24,7 @@
              v-for="(dish,i) in insightDishes"
              :key="i">
           <img class="dishImage"
-               :src="'/images'+dish.image"
+               :src="dish.image"
                alt=""
                @click="toDish(dish.id)">
           <div class="dishInfo">
@@ -65,7 +65,6 @@ const insightDishes = ref()
 const merchantInfo = ref()
 const order = ref()
 const items = ref([])
-const user_id = userStore.user_id;
 
 onMounted(async() => {
   const dishRes = await dishApi.getDishByMerchantId(merchantStore.merchant_id)

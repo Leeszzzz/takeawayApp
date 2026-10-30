@@ -18,7 +18,7 @@
            :key="i"
            v-if="items">
         <div class="item" v-if="item.number">
-          <img class="dishImg" :src="'/images'+dishes?.find(dish=>dish.id === item.dish_id)?.image" alt="">
+          <img class="dishImg" :src="dishes?.find(dish=>dish.id === item.dish_id)?.image" alt="">
           <div class="itemInfo">
             <div class="dishName">{{ item.dish_name }}</div>
             <div class="dishPrice">{{ item.dish_price }}￥</div>

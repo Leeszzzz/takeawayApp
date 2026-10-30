@@ -8,7 +8,7 @@
     <div class="dishes-scroll">
       <div class="dishes" v-if="dishes.length > 0">
         <div class="dish" v-for="(dish,i) in dishes" :key="i" @click="toMenu(dish)">
-          <img class="dishImg" :src="'/images'+dish.image" alt=""/>
+          <img class="dishImg" :src="dish.image" alt=""/>
           <p class="dishName">{{ dish.name }}</p>
         </div>
       </div>
