@@ -15,6 +15,7 @@
         <div class="setting">收货地址：{{ userStore.user.address }}</div>
         <div class="setting">个人信息：userInfo</div>
         <div class="setting">软件信息：softwareInfo</div>
+        <button @click="toOrderHistoryPage" style="height: 5vh;width: 50vw;border: none;align-self: center;">历史订单</button>
         <button @click="toInfoPage" style="height: 5vh;width: 50vw;border: none;align-self: center;">修改个人信息</button>
         <button @click="logout" style="height: 5vh;width: 50vw;border: none;align-self: center;">退出登录</button>
       </div>
@@ -51,6 +52,12 @@ function logout() {
 function toInfoPage() {
   router.push({
     name: "userInfoPage",
+  })
+}
+
+function toOrderHistoryPage() {
+  router.push({
+    name: "orderHistoryPage",
   })
 }
 

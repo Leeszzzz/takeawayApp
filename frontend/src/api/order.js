@@ -1,6 +1,6 @@
 import request from "./request.js";
 
-export function getOrdersByUserId() {
+export function getOrders() {
     return request.get(`/order/user`);
 }
 

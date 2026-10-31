@@ -27,3 +27,8 @@ class LoginOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+class UserInfo(BaseModel):
+    name: str
+    address: str | None
+    phone: str | None

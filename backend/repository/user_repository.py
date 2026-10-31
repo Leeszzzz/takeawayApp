@@ -24,3 +24,12 @@ class UserRepository:
         db.commit()
         db.refresh(user)
         return user
+
+    def update_user_info(self, user_id, name, address, phone, db):
+        user = db.query(User).filter(User.id == user_id).first()
+        user.name = name
+        user.address = address
+        user.phone = phone
+        db.commit()
+        db.refresh(user)
+        return user

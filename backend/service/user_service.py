@@ -40,3 +40,6 @@ class UserService:
             "token_type": "bearer",
             "user": user,
         }
+
+    def update_user_info(self, user_id, name, address, phone, db):
+        return self.repo.update_user_info(user_id, name, address, phone, db)

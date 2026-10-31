@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from core.db import get_db
 from core.deps import CurrentUserId
-from schema.user_schema import UserOut, RegisterIn, LoginIn, LoginOut
+from schema.user_schema import UserOut, RegisterIn, LoginIn, LoginOut, UserInfo
 from service.user_service import *
 
 router = APIRouter(prefix="/user")
@@ -32,7 +32,6 @@ def me(user_id: CurrentUserId, db: Session = Depends(get_db)):
     return user
 
 
-# 即将弃用
-@router.get("/{user_id}")
-def get_user_by_code(user_id, db: Session = Depends(get_db)):
-    return user_service.get_user_by_user_id(user_id, db)
+@router.patch("/update-info", response_model=UserOut)
+def update_info(req: UserInfo, user_id: CurrentUserId, db: Session = Depends(get_db)):
+    return user_service.update_user_info(user_id, req.name, req.address, req.phone, db)
