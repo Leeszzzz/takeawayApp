@@ -4,14 +4,14 @@
       <button style="flex:1;max-width: 20vw;border: none;font-size: 20px" @click="router.back()">返回</button>
     </div>
     <div class="body">
-      <div v-for="(order,i) in orders" :key="i">
-        <div v-for="(item,j) in getItems(items,order.id)" :key="j">
+      <div v-for="(orderHistory,i) in orderHistories" :key="i">
+        <div v-for="(item,j) in orderHistory.items" :key="j">
           {{ item.dish_name }} {{ item.dish_price }}￥ x {{ item.number }}
         </div>
         <div>总价</div>
-        <div>{{ order.price_sum }}￥</div>
+        <div>{{ orderHistory.order.price_sum }}￥</div>
         <div>状态</div>
-        <div>{{ getStatus(order.status) }}</div>
+        <div>{{ getStatus(orderHistory.order.status) }}</div>
       </div>
     </div>
   </div>
@@ -23,16 +23,16 @@ import {onMounted, ref} from "vue";
 import {orderApi} from "../../api/index.js";
 
 const router = useRouter();
-const orders = ref([])
-const items = ref([])
+const orderHistories = ref()
 
 onMounted(async () => {
   const orderRes = await orderApi.getOrders()
-  orders.value = orderRes.data
-  for (const order of orders.value) {
-    const itemRes = await orderApi.getItemsByOrderId(order.id)
-    items.value.push(...itemRes.data)
-  }
+  // orders.value = orderRes.data
+  // for (const order of orders.value) {
+  //   const itemRes = await orderApi.getItemsByOrderId(order.id)
+  //   items.value.push(...itemRes.data)
+  // }
+  orderHistories.value = orderRes.data
 })
 
 function getItems(items, orderId) {

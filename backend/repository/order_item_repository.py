@@ -27,6 +27,11 @@ class OrderItemRepository:
             OrderItem.dish_id == dish_id
         ).first()
 
+    def get_items_by_order_ids(self, order_ids, db):
+        return db.query(OrderItem).filter(
+            OrderItem.order_id.in_(order_ids)
+        ).all()
+
     def create_item(self, order_id, dish_id, db):
         dish = db.query(Dish).filter(Dish.id == dish_id).first()
         if not dish:

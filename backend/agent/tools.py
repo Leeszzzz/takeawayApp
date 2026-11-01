@@ -21,7 +21,7 @@ def query_order_by_user_id(runtime: ToolRuntime[UserContext]):
     """查询此用户所有订单"""
     with SessionLocal() as db:
         user_id = runtime.context.user_id
-        orders = order_service.get_orders_user_id(user_id, db)
+        orders = order_service.get_orders_by_user_id(user_id, db)
         return list(order.to_dict() for order in orders)
 
 

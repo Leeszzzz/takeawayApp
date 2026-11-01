@@ -11,7 +11,7 @@ order_service = OrderService()
 
 @router.get("/user")
 def get_order_by_user_id(user_id: CurrentUserId, db: Session = Depends(get_db)):
-    return order_service.get_orders_user_id(user_id, db)
+    return order_service.get_orders_by_user_id(user_id, db)
 
 
 @router.get("/{order_id}/item")

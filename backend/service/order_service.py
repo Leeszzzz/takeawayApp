@@ -1,4 +1,8 @@
+from collections import defaultdict
+
 from sqlalchemy.orm import Session
+from model.order_info import OrderInfo
+from model.order_item import OrderItem
 from repository.order_info_repository import OrderInfoRepository
 from repository.order_item_repository import OrderItemRepository
 
@@ -9,8 +13,42 @@ class OrderService:
         self.order_info_repository = OrderInfoRepository()
         self.order_item_repository = OrderItemRepository()
 
-    def get_orders_user_id(self, user_id, db: Session):
-        return self.order_info_repository.get_order_infos_by_user_id(user_id, db)
+    def get_orders_by_user_id(self, user_id, db: Session):
+        order_history = []
+        orders: list[OrderInfo] = self.order_info_repository.get_order_infos_by_user_id(user_id, db)
+        if not orders:
+            return []
+        items_all_list: list[OrderItem] = self.order_item_repository.get_items_by_order_ids([order.id for order in orders], db)
+        # 去零
+        items_all_list = [item for item in items_all_list if item.number > 0]
+
+        # list转为dict 优化性能
+        items_all_dict = defaultdict(list)
+        for item in items_all_list:
+            items_all_dict[item.order_id].append(item)
+
+        for order in orders:
+            items = items_all_dict.get(order.id, [])
+            order_history.append({
+                "order": {
+                    "id": order.id,
+                    "status": order.status,
+                    "merchant_id": order.merchant_id,
+                    "price_sum": order.price_sum,
+                    "create_time": order.create_time,
+                    "submit_time": order.submit_time
+                },
+                "items": [
+                    {
+                        "id": item.id,
+                        "dish_id": item.dish_id,
+                        "dish_name": item.dish_name,
+                        "dish_price": item.dish_price,
+                        "number": item.number
+                    } for item in items
+                ]
+            })
+        return order_history
 
     def get_order_ids_by_user_id(self, user_id, db: Session):
         return self.order_info_repository.get_order_ids_by_user_id(user_id, db)
