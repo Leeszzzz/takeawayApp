@@ -7,7 +7,8 @@
       <div class="infoContainer">
         <div>头像</div>
         <img :src="userStore.user.avatar" alt="未设置" style="display: block">
-        <button @click="setAvatar">设置头像</button>
+        <button @click="fileInput.click()">设置头像</button>
+        <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="onChange">
       </div>
       <div class="infoContainer">
         <div>用户名</div>
@@ -35,12 +36,28 @@ import {userApi} from "../../api/index.js";
 const userStore = useUserStore()
 const router = useRouter();
 const userInfoForm = ref({...userStore.user})
+const fileInput = ref();
+
+const onChange = async (e) => {
+  const file = e.target.files?.[0]
+  if (!file) return
+  const formData = new FormData()
+  formData.append('file', file)
+  console.log(formData)
+  const { data } = await userApi.uploadAvatar(formData)
+  userStore.user.avatar = data.avatar
+  e.target.value = ''
+}
 
 async function submitInfos(){
   const userInfoRes = await userApi.updateUserInfo(userInfoForm.value.name,userInfoForm.value.address,userInfoForm.value.phone)
   userStore.user.name = userInfoRes.data.name
   userStore.user.address = userInfoRes.data.address
   userStore.user.phone = userInfoRes.data.phone
+}
+
+async function setAvatar(){
+
 }
 </script>
 

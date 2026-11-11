@@ -27,3 +27,6 @@ export function updateUserInfo(name, address, phone) {
         address: address
     })
 }
+export function uploadAvatar(formData) {
+    return request.post("/user/upload-avatar", formData)
+}

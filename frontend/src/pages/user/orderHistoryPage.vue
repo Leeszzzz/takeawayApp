@@ -27,17 +27,8 @@ const orderHistories = ref()
 
 onMounted(async () => {
   const orderRes = await orderApi.getOrders()
-  // orders.value = orderRes.data
-  // for (const order of orders.value) {
-  //   const itemRes = await orderApi.getItemsByOrderId(order.id)
-  //   items.value.push(...itemRes.data)
-  // }
   orderHistories.value = orderRes.data
 })
-
-function getItems(items, orderId) {
-  return items.filter(item => item.order_id === orderId && item.number !== 0)
-}
 
 function getStatus(status) {
   switch (status) {
