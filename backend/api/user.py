@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, UploadFile, File
 from sqlalchemy.orm import Session
 from core.db import get_db
 from core.deps import CurrentUserId
@@ -35,3 +35,10 @@ def me(user_id: CurrentUserId, db: Session = Depends(get_db)):
 @router.patch("/update-info", response_model=UserOut)
 def update_info(req: UserInfo, user_id: CurrentUserId, db: Session = Depends(get_db)):
     return user_service.update_user_info(user_id, req.name, req.address, req.phone, db)
+
+
+@router.post("/upload-avatar", response_model=UserOut)
+async def upload_avatar(user_id: CurrentUserId, file: UploadFile = File(...), db: Session = Depends(get_db)):
+    content = await file.read()
+    content_type = file.content_type
+    return user_service.upload_avatar(user_id, content, content_type, db)

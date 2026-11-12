@@ -93,6 +93,10 @@ function toOrderHistoryPage() {
   padding: 3%;
 }
 
+.avatar {
+  max-width: 20vw;
+}
+
 .infosContainer {
   width: 70%;
   display: flex;

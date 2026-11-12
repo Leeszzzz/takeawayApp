@@ -22,5 +22,10 @@ export const useUserStore = defineStore('user', () => {
         localStorage.removeItem("user");
     }
 
-    return {token, user, isLoggedIn, user_id, setAuth, logout};
+    function setUser(newUser) {
+        user.value = newUser
+        localStorage.setItem("user", JSON.stringify(newUser))
+    }
+
+    return {token, user, isLoggedIn, user_id, setAuth, logout, setUser};
 })

@@ -33,3 +33,10 @@ class UserRepository:
         db.commit()
         db.refresh(user)
         return user
+
+    def update_user_avatar(self, user_id, avatar, db):
+        user = db.query(User).filter(User.id == user_id).first()
+        user.avatar = avatar
+        db.commit()
+        db.refresh(user)
+        return user

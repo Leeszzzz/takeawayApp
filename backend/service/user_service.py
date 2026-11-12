@@ -1,4 +1,7 @@
-from fastapi import HTTPException, status
+import uuid
+from pathlib import Path
+
+from fastapi import HTTPException, status, UploadFile, File
 from sqlalchemy.orm import Session
 
 from core.security import hash_password, verify_password, create_access_token
@@ -43,3 +46,21 @@ class UserService:
 
     def update_user_info(self, user_id, name, address, phone, db):
         return self.repo.update_user_info(user_id, name, address, phone, db)
+
+    def upload_avatar(self, user_id: int, content, content_type, db):
+        content_type = content_type.lower()
+        content_type = content_type.split("/")[-1]
+        if content_type not in ["png", "jpg", "jpeg", "webp"]:
+            raise HTTPException(422, detail="文件类型不匹配")
+
+        AVATAR_ROOT = Path(__file__).resolve().parent.parent / "static" / "images" / "user_avatar"
+
+        avatar_name = f"{uuid.uuid4().hex}.{content_type}"
+        user_dir = AVATAR_ROOT / str(user_id)
+        user_dir.mkdir(parents=True, exist_ok=True)
+
+        (user_dir / avatar_name).write_bytes(content)
+        url = f"/images/user_avatar/{user_id}/{avatar_name}"
+
+        user = self.repo.update_user_avatar(user_id, url, db)
+        return user

@@ -6,7 +6,7 @@
     <div class="body">
       <div class="infoContainer">
         <div>头像</div>
-        <img :src="userStore.user.avatar" alt="未设置" style="display: block">
+        <img :src="userStore.user.avatar" alt="未设置" style="display: block;max-height: 20vw">
         <button @click="fileInput.click()">设置头像</button>
         <input ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp" hidden @change="onChange">
       </div>
@@ -43,9 +43,8 @@ const onChange = async (e) => {
   if (!file) return
   const formData = new FormData()
   formData.append('file', file)
-  console.log(formData)
   const { data } = await userApi.uploadAvatar(formData)
-  userStore.user.avatar = data.avatar
+  userStore.setUser(data)
   e.target.value = ''
 }
 
@@ -54,10 +53,6 @@ async function submitInfos(){
   userStore.user.name = userInfoRes.data.name
   userStore.user.address = userInfoRes.data.address
   userStore.user.phone = userInfoRes.data.phone
-}
-
-async function setAvatar(){
-
 }
 </script>
 
