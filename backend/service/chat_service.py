@@ -52,3 +52,6 @@ class ChatService:
             return self.repo.update_chat_name(chat_id, name, user_id, db)
         else:
             return {"error": "未找到对话资源"}
+
+    def archive_chat(self, chat_id, user_id, db: Session):
+        return self.repo.archive_chat(chat_id, user_id, db)

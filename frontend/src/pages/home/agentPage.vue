@@ -13,7 +13,19 @@
           <div class="titleName" @click="changeChat(title)">
             {{ title.name }}
           </div>
-          <button @click="generateTitle(title)" style="border: none" :disabled="isGeneratingTitle">重新生成标题</button>
+          <el-dropdown>
+            <el-button>编辑</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="updateTitle(title)">设置标题</el-dropdown-item>
+                <el-dropdown-item @click="generateTitle(title)">重新生成</el-dropdown-item>
+                <el-dropdown-item @click="archiveTitle(title)">归档</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+          <button @click="generateTitle(title)" style="border: none" hidden="" :disabled="isGeneratingTitle">
+            重新生成标题
+          </button>
         </div>
       </div>
       <button @click="newChat" style="margin:10px;padding:10px;border:none;">新对话</button>
@@ -141,12 +153,33 @@ function historyShowChange() {
   historyShow.value = !historyShow.value
 }
 
+async function updateTitle(title) {
+  const newTitleName = prompt("请输入新标题名称")
+  const res = await chatApi.updateChatName(title.id, newTitleName)
+  const newTitle = res.data
+  titles.value[titles.value.findIndex(title => title.id === newTitle.id)] = newTitle
+}
+
 async function generateTitle(title) {
   isGeneratingTitle.value = true
   const res = await chatApi.generateAndUpdateChatName(title.id)
   const newTitle = res.data
   titles.value[titles.value.findIndex(title => title.id === newTitle.id)] = newTitle
   isGeneratingTitle.value = false
+}
+
+async function archiveTitle(title) {
+  const res = await chatApi.archiveChat(title.id)
+  if (res.status !== 200){
+    alert("error")
+    return;
+  }
+  const archivedIndex = titles.value.findIndex(t => t.id === title.id)
+  titles.value.splice(archivedIndex,1)
+  if (current_chat_id.value === title.id) {
+    current_chat_id.value = -1
+    messages.value = []
+  }
 }
 
 function newChat() {

@@ -22,3 +22,7 @@ export function generateAndUpdateChatName(chatId) {
         chat_id: chatId
     });
 }
+
+export function archiveChat(chatId) {
+    return request.patch(`/chat/archive/${chatId}`)
+}
