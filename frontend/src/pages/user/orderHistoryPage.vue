@@ -1,20 +1,33 @@
 <template>
-  <div class="background">
-    <div class="header">
-      <button style="flex:1;max-width: 20vw;border: none;font-size: 20px" @click="router.back()">返回</button>
-    </div>
-    <div class="body">
-      <div v-for="(orderHistory,i) in orderHistories" :key="i">
-        <div v-for="(item,j) in orderHistory.items" :key="j">
-          {{ item.dish_name }} {{ item.dish_price }}￥ x {{ item.number }}
+  <el-container>
+    <el-header>
+      <el-button style="margin-top: 2vh" @click="router.back()">返回</el-button>
+    </el-header>
+    <el-main style="display: flex;flex-direction:column;gap: 2vh">
+      <el-card v-for="(orderHistory,i) in orderHistories" :key="i">
+        <template #header>
+          <el-text tag="b" size="large">订单 {{ orderHistory.order.id }}</el-text>
+        </template>
+        <div style="display: flex;flex-direction: column;">
+          <el-text v-for="(item,j) in orderHistory.items" :key="j" style="align-self: flex-start;">
+            {{ item.dish_name }} {{ item.dish_price }}￥ × {{ item.number }}
+          </el-text>
         </div>
-        <div>总价</div>
-        <div>{{ orderHistory.order.price_sum }}￥</div>
-        <div>状态</div>
-        <div>{{ getStatus(orderHistory.order.status) }}</div>
-      </div>
-    </div>
-  </div>
+        <template #footer>
+          <div style="display: flex;justify-content: space-between">
+            <div style="display: flex;flex-direction: row">
+              <el-text>总价：</el-text>
+              <el-text tag="b" type="danger" size="large">{{ orderHistory.order.price_sum }}￥</el-text>
+            </div>
+            <div style="display: flex;flex-direction: row">
+              <el-text>状态：</el-text>
+              <el-text tag="b" size="large">{{ getStatus(orderHistory.order.status) }}</el-text>
+            </div>
+          </div>
+        </template>
+      </el-card>
+    </el-main>
+  </el-container>
 </template>
 
 <script setup>
@@ -47,25 +60,8 @@ function getStatus(status) {
 </script>
 
 <style scoped>
-.background {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  width: 100%;
-}
-
-.header {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.body {
-  flex: 16;
-  display: flex;
-  flex-direction: column;
-  padding: 10px;
-  font-size: 18px;
-  gap: 5vh;
+p {
+  padding: 0;
+  margin: 0;
 }
 </style>
