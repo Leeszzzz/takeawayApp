@@ -1,25 +1,29 @@
 <template>
   <div class="background">
-    <div class="search">
-      <input class="searchInput" v-model="searchContent"/>
-      <button class="searchBtn" ref="searchBtn" @click="search(searchContent)">搜索</button>
-    </div>
-    <div class="classification">
-      <div class="classificationContent" v-for="(classification,i) in classifications" :key="i">
-        <p class="classificationName" @click="toFilteredDishPage(classification.id)">{{ classification.name }}</p>
-      </div>
-    </div>
-    <div class="dishes-scroll">
-      <div class="dishes" v-if="dishes">
-        <div class="dish" v-for="(dish,i) in dishes" :key="i" @click="toMenu(dish)">
-          <img class="dishImg" :src="dish.image" alt=""/>
-          <p class="dishName">{{ dish.name }}</p>
+    <el-header style="height: 5vh;width: 100%;padding: 0">
+      <el-input style="height: 100%;width: 80%;font-size: 20px" v-model="searchContent" :prefix-icon="Search"/>
+      <el-button style="height: 100%;width: 20%;" ref="searchBtn" @click="search(searchContent)">搜索</el-button>
+    </el-header>
+    <el-row :gutter="10" class="classification">
+      <el-col :span="6" v-for="(classification, i) in classifications" :key="i">
+        <div class="classificationContent" @click="toFilteredDishPage(classification.id)">
+          <el-text tag="p" class="classificationName">{{ classification.name }}</el-text>
         </div>
-      </div>
-      <div v-else class="dishes">
-        暂无结果
-      </div>
-    </div>
+      </el-col>
+    </el-row>
+    <el-main style="padding: 0">
+      <el-scrollbar>
+        <div class="dishes" v-if="dishes">
+          <el-card shadow="hover" :body-style="{padding:0}" class="dish" v-for="(dish,i) in dishes" :key="i" @click="toMenu(dish)">
+            <el-image class="dishImg" :src="dish.image" alt=""/>
+            <el-text tag="p" class="dishName">{{ dish.name }}</el-text>
+          </el-card>
+        </div>
+        <div v-else class="dishes">
+          暂无结果
+        </div>
+      </el-scrollbar>
+    </el-main>
   </div>
 </template>
 
@@ -29,6 +33,7 @@ import {dishApi, classificationApi} from "../../api/index.js"
 import {useRouter} from 'vue-router'
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
 import {useClassificationStore} from "../../stores/useClassificationStore.js";
+import {Search} from "@element-plus/icons-vue"
 
 const router = useRouter()
 const merchantStore = useMerchantStore()
@@ -48,7 +53,9 @@ onMounted(() => {
 )
 
 async function search(search_content) {
-  if(!search_content || !search_content.trim()){return}
+  if (!search_content || !search_content.trim()) {
+    return
+  }
   const res = await dishApi.searchDishByName(search_content.trim())
   dishes.value = res.data
 }
@@ -78,66 +85,22 @@ function toFilteredDishPage(classification_id) {
   gap: 2px;
 }
 
-.search {
-  width: 100vw;
-  display: flex;
-  flex-direction: row;
-  flex: 0.5;
-  border: #ffbb00 1px solid;
+.classification {
+  height: 20vh;
+  width: 100%;
+  padding: 5px;
 }
-
-.searchInput {
-  height: 100%;
-  display: flex;
-  flex: 9;
+.classificationContent {
+  border-radius: 10px;
   background-color: #f1f1f1;
-  padding: 0 12px;
-  margin: 0;
-  border: none;
-  outline: none;
-  box-sizing: border-box;
-  font-size: 15px;
+  margin-bottom: 10px;
 }
-
-.searchBtn {
-  height: 100%;
+.classificationName {
+  height: 5vh;
+  margin: 0;
   display: flex;
-  flex: 1;
   justify-content: center;
   align-items: center;
-  background-color: #ffa600;
-  padding: 0;
-  margin: 0;
-  border: none;
-}
-
-.classification {
-  display: flex;
-  flex: 2;
-  width: 100vw;
-  flex-wrap: wrap;
-  border: #ffbb00 1px solid;
-  gap: 1%;
-  padding: 10px;
-}
-
-.classificationContent {
-  width: 24.2%;
-  height: 48%;
-  align-content: center;
-  background-color: #ffbb00;
-  border-radius: 10px;
-}
-
-.classificationName {
-
-}
-
-.dishes-scroll {
-  flex: 6;
-  width: 100vw;
-  overflow-y: auto;
-  overflow-x: hidden;
 }
 
 .dishes {
@@ -155,19 +118,21 @@ function toFilteredDishPage(classification_id) {
   -webkit-column-break-inside: avoid;
   margin-bottom: 2%;
   border-radius: 10px;
-  background-color: #ffbb00;
+}
+
+.dishName {
+  height:50px;
+  font-size: 20px;
+  font-family: kaiti;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .dishImg {
   flex: 1;
-  width: 90%;
-  padding: 10px;
-  border-radius: 20px;
-}
-
-.dishName {
-  font-size: 20px;
-  font-family: kaiti;
+  width: 95%;
+  border-radius: 10px;
 }
 
 </style>
