@@ -3,6 +3,7 @@
     <el-header>
       <el-button style="margin-top: 2vh" @click="router.back()">返回</el-button>
     </el-header>
+    <el-divider style="margin: 0"/>
     <el-main style="display: flex;flex-direction:column;gap: 2vh">
       <el-card v-for="(orderHistory,i) in orderHistories" :key="i">
         <template #header>
