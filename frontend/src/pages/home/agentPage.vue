@@ -1,18 +1,17 @@
 <template>
-  <div class="background">
-    <div class="top-bar">
-      <button @click="historyShowChange" style="border: none;padding: 10px">消息历史</button>
-      <div>{{ current_chat_id === -1 ? "新对话" : titles.find(title => title.id === current_chat_id)?.name }}</div>
-    </div>
-    <div class="historyContent" v-if="historyShow">
-      <div class="buttonContent">
-        <button style="height: 5vh;width: 15vw;margin: 10px;border: none" @click="historyShowChange">←</button>
-      </div>
+  <el-container class="background">
+    <el-header class="top-bar">
+      <el-button @click="historyShowChange">消息历史</el-button>
+      <el-text tag="p" style="color: black">
+        {{ current_chat_id === -1 ? "新对话" : titles.find(title => title.id === current_chat_id)?.name }}
+      </el-text>
+    </el-header>
+    <el-drawer v-model="historyShow" size="80%" direction="ltr" class="historyContent">
       <div class="titleContent">
         <div class="titleNameContent" v-for="(title,i) in titles" :key="i">
-          <div class="titleName" @click="changeChat(title)">
+          <el-text class="titleName" @click="changeChat(title)">
             {{ title.name }}
-          </div>
+          </el-text>
           <el-dropdown>
             <el-button>编辑</el-button>
             <template #dropdown>
@@ -23,45 +22,43 @@
               </el-dropdown-menu>
             </template>
           </el-dropdown>
-          <button @click="generateTitle(title)" style="border: none" hidden="" :disabled="isGeneratingTitle">
-            重新生成标题
-          </button>
         </div>
       </div>
-      <button @click="newChat" style="margin:10px;padding:10px;border:none;">新对话</button>
-    </div>
-    <div class="chatContent">
-      <div class="messageContent" v-if="messages.length">
+      <el-button @click="newChat" style="margin:2vh">新对话</el-button>
+    </el-drawer>
+    <el-main class="chatContent">
+      <el-scrollbar class="messageContent" v-if="messages.length">
         <div v-for="(message,i) in messages" :key="i">
-          <div v-if="message.type === 'reasoning_content'" class="ReasoningMessage">
+          <el-text v-if="message.type === 'reasoning_content'" class="ReasoningMessage">
             {{ message.content }}
-          </div>
-          <div v-else-if="message.type === 'content'" class="AIMessage">
+          </el-text>
+          <el-text v-else-if="message.type === 'content'" class="AIMessage">
             {{ message.content }}
-          </div>
-          <div v-else-if="message.type === 'tool_calls' || message.type === 'tool_return'" class="toolMessage">
+          </el-text>
+          <el-text v-else-if="message.type === 'tool_calls' || message.type === 'tool_return'" class="toolMessage">
             {{ message.content }}
-          </div>
-          <div v-else-if="message.type === 'human'" class="humanMessage">
+          </el-text>
+          <el-text v-else-if="message.type === 'human'" class="humanMessage">
             {{ message.content }}
-          </div>
+          </el-text>
         </div>
-      </div>
-      <div v-else class="noneContent">
+      </el-scrollbar>
+      <el-text v-else class="noneContent">
         发送新消息以开启对话
-      </div>
+      </el-text>
       <div class="textareaContent">
-        <textarea class="textarea" v-model="humanMsg"/>
-        <button class="sendBtn" @click="sendMsg" :disabled="isSending">发送</button>
+        <el-input type="textarea" class="textarea" v-model="humanMsg"/>
+        <el-button class="sendBtn" @click="sendMsg" :disabled="isSending">发送</el-button>
       </div>
-    </div>
-  </div>
+    </el-main>
+  </el-container>
 </template>
 
 <script setup>
 import {onMounted, reactive, ref} from "vue";
 import {chatApi, agentApi} from "../../api/index.js";
 import {useUserStore} from "../../stores/useUserStore.js";
+import {ElMessage, ElMessageBox} from "element-plus";
 
 const userStore = useUserStore()
 const messages = ref([])
@@ -102,7 +99,7 @@ async function sendMsg() {
   }
   isSending.value = true
   if (!humanMsg.value) {
-    alert("发送内容不能为空")
+    ElMessage.info("发送内容不能为空")
     isSending.value = false
     return
   }
@@ -154,7 +151,17 @@ function historyShowChange() {
 }
 
 async function updateTitle(title) {
-  const newTitleName = prompt("请输入新标题名称")
+  const {value: newTitleName} = await ElMessageBox.prompt("请输入新标题名称", "修改标题", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    inputValidator: (value) => {
+      if (!value || !value.trim()) {
+        return "标题不能为空";
+      }
+      return true;
+    }
+  })
+  ElMessage.success(newTitleName)
   const res = await chatApi.updateChatName(title.id, newTitleName)
   const newTitle = res.data
   titles.value[titles.value.findIndex(title => title.id === newTitle.id)] = newTitle
@@ -170,12 +177,12 @@ async function generateTitle(title) {
 
 async function archiveTitle(title) {
   const res = await chatApi.archiveChat(title.id)
-  if (res.status !== 200){
+  if (res.status !== 200) {
     alert("error")
     return;
   }
   const archivedIndex = titles.value.findIndex(t => t.id === title.id)
-  titles.value.splice(archivedIndex,1)
+  titles.value.splice(archivedIndex, 1)
   if (current_chat_id.value === title.id) {
     current_chat_id.value = -1
     messages.value = []
@@ -196,6 +203,7 @@ function newChat() {
   height: 100%;
   display: flex;
   flex-direction: column;
+  padding: 0;
 }
 
 .top-bar {
@@ -205,6 +213,7 @@ function newChat() {
   align-items: center;
   justify-content: center;
   gap: 10vw;
+  padding: 0;
 }
 
 .historyContent {
@@ -216,10 +225,6 @@ function newChat() {
   width: 65%;
   left: 0;
   top: 0;
-}
-
-.buttonContent {
-  flex: 1;
 }
 
 .titleContent {
@@ -238,13 +243,15 @@ function newChat() {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  background-color: rgb(255 145 0 / 0.57);
+  background-color: rgb(39 39 39 / 0.16);
   border-radius: 10px;
 }
 
 .titleName {
   flex: 0 1 auto;
-  max-width: 16ch;
+  max-width: 24ch;
+  font-size: 15px;
+  color: black;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -257,6 +264,7 @@ function newChat() {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  padding: 0;
 }
 
 .messageContent {
@@ -270,37 +278,40 @@ function newChat() {
 }
 
 .ReasoningMessage {
-  align-self: flex-start;
-  text-align: start;
+  display: block;
+  text-align: left;
   margin-left: 10px;
-  color: white;
   border-radius: 10px;
 }
 
 .AIMessage {
-  align-self: flex-start;
-  text-align: start;
+  display: block;
+  text-align: left;
   margin: 10px;
   padding: 10px;
   background-color: #f1f1f1;
   border-radius: 10px;
+  color: black;
+  font-size: 15px;
 }
 
 .toolMessage {
-  align-self: flex-start;
-  text-align: start;
+  display: flex;
+  text-align: left;
   margin: 10px;
   padding: 2px;
   background-color: rgb(255 255 255 / 0.4);
 }
 
 .humanMessage {
-  align-self: flex-end;
-  text-align: start;
+  display: block;
+  text-align: left;
   margin: 10px;
   padding: 10px;
   background-color: #cacaca;
   border-radius: 10px;
+  color: black;
+  font-size: 15px;
 }
 
 .noneContent {
@@ -327,7 +338,7 @@ function newChat() {
 }
 
 .sendBtn {
-  flex: 1;
-  border: none;
+  height: 100%;
+  width: 20%;
 }
 </style>
