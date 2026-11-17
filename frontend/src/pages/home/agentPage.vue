@@ -6,26 +6,6 @@
         {{ current_chat_id === -1 ? "新对话" : titles.find(title => title.id === current_chat_id)?.name }}
       </el-text>
     </el-header>
-    <el-drawer v-model="historyShow" size="80%" direction="ltr" class="historyContent">
-      <div class="titleContent">
-        <div class="titleNameContent" v-for="(title,i) in titles" :key="i">
-          <el-text class="titleName" @click="changeChat(title)">
-            {{ title.name }}
-          </el-text>
-          <el-dropdown>
-            <el-button>编辑</el-button>
-            <template #dropdown>
-              <el-dropdown-menu>
-                <el-dropdown-item @click="updateTitle(title)">设置标题</el-dropdown-item>
-                <el-dropdown-item @click="generateTitle(title)">重新生成</el-dropdown-item>
-                <el-dropdown-item @click="archiveTitle(title)">归档</el-dropdown-item>
-              </el-dropdown-menu>
-            </template>
-          </el-dropdown>
-        </div>
-      </div>
-      <el-button @click="newChat" style="margin:2vh">新对话</el-button>
-    </el-drawer>
     <el-main class="chatContent">
       <el-scrollbar class="messageContent" v-if="messages.length">
         <div v-for="(message,i) in messages" :key="i">
@@ -52,6 +32,26 @@
       </div>
     </el-main>
   </el-container>
+  <el-drawer v-model="historyShow" size="80%" direction="ltr" class="historyContent">
+    <div class="titleContent">
+      <div class="titleNameContent" v-for="(title,i) in titles" :key="i">
+        <el-text class="titleName" @click="changeChat(title)">
+          {{ title.name }}
+        </el-text>
+        <el-dropdown>
+          <el-button>编辑</el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item @click="updateTitle(title)">设置标题</el-dropdown-item>
+              <el-dropdown-item @click="generateTitle(title)">重新生成</el-dropdown-item>
+              <el-dropdown-item @click="archiveTitle(title)">归档</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+    </div>
+    <el-button @click="newChat" style="margin:2vh">新对话</el-button>
+  </el-drawer>
 </template>
 
 <script setup>
