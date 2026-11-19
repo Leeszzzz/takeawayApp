@@ -1,30 +1,35 @@
 <template>
-  <div class="background">
-    <button class="returnHome" @click="router.push({name:'homePage'})">返回主页</button>
-    <div class="loginContainer">
-      <div class="title">注册</div>
-      <div class="loginForm">
-        <table class="loginTable">
-          <tr>
-            <td>手机号：</td>
-            <td><input class="phone" v-model="form.phone"></td>
-          </tr>
-          <tr>
-            <td>密码：</td>
-            <td><input class="password" v-model="form.password"></td>
-          </tr>
-          <tr>
-            <td>确认密码：</td>
-            <td><input class="password" v-model="form.confirmPassword"></td>
-          </tr>
-        </table>
-      </div>
-      <div class="btnContainer">
-        <button class="loginBtn" @click="login">返回登录</button>
-        <button class="registerBtn" @click="register">注册</button>
-      </div>
-    </div>
-  </div>
+  <el-container style="display: flex;flex-direction:column;height: 100%">
+    <el-header>
+      <el-button style="margin-top: 2vh" @click="router.push({name:'homePage'})">返回主页</el-button>
+    </el-header>
+    <el-main style="display: flex;flex-direction:column;justify-content: center;align-items: center;">
+      <el-card style="width: 90%">
+        <template #header>
+          <div style="text-align: center;">
+            <el-text style="font-size: 20px;font-weight: bolder">注 册</el-text>
+          </div>
+        </template>
+        <el-form label-width="auto">
+          <el-form-item label="手机号：">
+            <el-input style="font-size: 15px;width: auto" v-model="form.phone"/>
+          </el-form-item>
+          <el-form-item label="密码：">
+            <el-input style="font-size: 15px;width: auto" v-model="form.password" type="password"/>
+          </el-form-item>
+          <el-form-item label="确认密码：">
+            <el-input style="font-size: 15px;width: auto" v-model="form.confirmPassword" type="password"/>
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <div style="display: flex; justify-content: right; gap: 5vw;">
+            <el-button @click="login">前往登录</el-button>
+            <el-button @click="register">注册</el-button>
+          </div>
+        </template>
+      </el-card>
+    </el-main>
+  </el-container>
 </template>
 
 <script setup>
@@ -34,13 +39,11 @@ import {useUserStore} from "../../stores/useUserStore.js";
 import {userApi} from "../../api/index.js";
 
 const router = useRouter();
-const userStore = useUserStore();
 const form = ref({
   phone: "",
   password: "",
   confirmPassword: "",
 })
-const confirmPassword = ref("")
 
 function checkPassword(password) {
   if (password.length < 8) {
@@ -76,84 +79,5 @@ function login() {
 </script>
 
 <style scoped>
-.returnHome {
-  position: absolute;
-  top: 40px;
-  left: 20px;
-  background-color: #ff4d00;
-  border-radius: 100px;
-  border: none;
-  padding: 20px;
-  color: white;
-  font-size: 18px;
-  font-weight: bolder;
-}
 
-.background {
-  height: 100vh;
-  width: 100vw;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background-color: #ffb600;
-}
-
-.loginContainer {
-  padding: 20px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background-color: #ff9100;
-  gap: 20px;
-  border-radius: 10px;
-}
-
-.title {
-  font-size: 20px;
-  font-weight: bolder;
-  color: white;
-}
-
-.loginForm {
-  display: flex;
-  flex-direction: column;
-}
-
-.loginTable {
-
-}
-
-.phone {
-  border: none;
-  height: 25px;
-  font-size: 18px;
-}
-
-.password {
-  border: none;
-  height: 25px;
-  font-size: 18px;
-}
-
-.btnContainer {
-  width: 100%;
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 15%;
-}
-
-.registerBtn,
-.loginBtn {
-  border: none;
-  background-color: #ff6a00;
-  padding: 10px 20px;
-  font-size: 18px;
-  border-radius: 10px;
-  color: white;
-  white-space: nowrap;
-}
 </style>
