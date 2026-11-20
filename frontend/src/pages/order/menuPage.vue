@@ -1,49 +1,65 @@
 <template>
-  <div class="background">
-    <div class="top-bar">
-      <div class="top-bar-left">
-        <button class="backBtn" @click="backBtn">←</button>
+  <el-container style="height: 100vh; overflow: hidden;">
+    <el-header style="display: flex;flex-direction: row;gap: 5vw;">
+      <div>
+        <el-button style="margin-top: 2vh" @click="backBtn">返回</el-button>
       </div>
-      <div class="top-bar-right" v-if="merchantInfo">
-        <div class="merchantName">{{ merchantInfo.name }}</div>
-        <div class="merchantAddress">{{ merchantInfo.address }}</div>
+      <div style="margin-top: 1vh" v-if="merchantInfo">
+        <el-text tag="p" style="font-weight: bolder;font-size:large;color:black">{{ merchantInfo.name }}</el-text>
+        <el-text tag="p" size="small">{{ merchantInfo.address }}</el-text>
       </div>
-    </div>
-    <div class="menu" v-if="dishes">
-      <div class="type">
-        <div class="typeContent" @click="changeType(null)">全部</div>
-        <div class="typeContent"
-             v-for="(dish,i) in dishes"
-             :key="i"
-             @click="changeType(dish.type)">{{ dish.type }}
-        </div>
-      </div>
-      <div class="dish">
-        <div class="dishContent"
-             v-if="insightDishes"
-             v-for="(dish,i) in insightDishes"
-             :key="i">
-          <img class="dishImage"
-               :src="dish.image"
-               alt=""
-               @click="toDish(dish.id)">
-          <div class="dishInfo">
-            <div class="dishName" @click="toDish(dish.id)">{{ dish.name }}</div>
-            <div class="dishPrice" @click="toDish(dish.id)">{{ dish.price }}￥</div>
-            <div class="count">
-              <button class="countBtn" @click="countSub(dish.id)">-</button>
-              <p class="countNumber">{{ items?.find(item => item.dish_id === dish.id)?.number || 0 }}</p>
-              <button class="countBtn" @click="countAdd(dish.id)">+</button>
+    </el-header>
+    <el-divider style="margin: 0"/>
+    <el-container v-if="dishes" style="min-height: 0;">
+      <el-aside style="width: auto; min-height: 0; overflow: hidden;">
+        <el-scrollbar>
+          <ul style="margin: 0;padding: 0;font-size: large;font-family: fangsong;font-weight: bolder">
+            <li class="typeContent" @click="changeType(null)">全部</li>
+            <li class="typeContent"
+                v-for="(dish,i) in dishes"
+                :key="i"
+                @click="changeType(dish.type)">{{ dish.type }}
+            </li>
+          </ul>
+        </el-scrollbar>
+      </el-aside>
+      <el-divider style="margin: 0;height: 100%" direction="vertical"/>
+      <el-container>
+        <el-main style="flex: 1; min-height: 0; overflow: hidden;padding-bottom: 0">
+          <el-scrollbar>
+            <div style="display: flex;flex-direction: column;gap: 2vw;">
+              <div style="display: flex;flex-direction: row;"
+                   v-if="insightDishes"
+                   v-for="(dish,i) in insightDishes"
+                   :key="i">
+                <el-image style="width: 30vw;height: 20vw;"
+                          fit="cover"
+                          :src="dish.image"
+                          alt=""
+                          @click="toDish(dish.id)"/>
+                <div style="padding:2vw;display: flex;flex-direction: column;text-align:left;flex:1;justify-content: space-between;align-items: center;">
+                  <el-text style="width: 100%;font-size: larger;color: black;font-weight: bolder;font-family:fangsong" @click="toDish(dish.id)">{{ dish.name }}</el-text>
+                  <el-text style="width: 100%;font-size: large;color: red;font-family: fangsong;font-weight: bolder" @click="toDish(dish.id)">{{ dish.price }}￥</el-text>
+                  <div style="width: 50%;display: flex;flex-direction: row;justify-content: space-between;align-items: center;">
+                    <el-button size="small" circle @click="countSub(dish.id)">-</el-button>
+                    <el-text>
+                      {{ items?.find(item => item.dish_id === dish.id)?.number || 0 }}
+                    </el-text>
+                    <el-button size="small" circle @click="countAdd(dish.id)">+</el-button>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="bottom-bar">
-      <div class="total-price">{{ sumPrice(items) || 0 }}￥</div>
-      <button class="submitBtn" @click="submit">去结算</button>
-    </div>
-  </div>
+          </el-scrollbar>
+        </el-main>
+        <el-divider style="margin: 0"/>
+        <el-footer style="height:10vh;display: flex;flex-direction: row;justify-content: center;align-items: center;gap: 10vw;">
+          <el-text style="font-size: large;color: red;font-family: fangsong;font-weight: bolder">{{ sumPrice(items) || 0 }}￥</el-text>
+          <el-button @click="submit">去结算</el-button>
+        </el-footer>
+      </el-container>
+    </el-container>
+  </el-container>
 </template>
 
 <script setup>
@@ -54,6 +70,7 @@ import {useMerchantStore} from "../../stores/useMerchantStore.js";
 import {useDishStore} from "../../stores/useDishStore.js";
 import {useOrderStore} from "../../stores/useOrderStore.js";
 import {useUserStore} from "../../stores/useUserStore.js";
+import {ElMessage} from "element-plus";
 
 const router = useRouter();
 const userStore = useUserStore();
@@ -66,7 +83,7 @@ const merchantInfo = ref()
 const order = ref()
 const items = ref([])
 
-onMounted(async() => {
+onMounted(async () => {
   const dishRes = await dishApi.getDishByMerchantId(merchantStore.merchant_id)
   dishes.value = dishRes.data
   insightDishes.value = dishRes.data
@@ -77,7 +94,7 @@ onMounted(async() => {
   const orderRes = await orderApi.getOrderByUserAndMerchant(merchantInfo.value.id)
   order.value = orderRes.data
 
-  if(order.value) {
+  if (order.value) {
     const itemRes = await orderApi.getItemsByOrderId(order.value.id)
     items.value = itemRes.data
   }
@@ -117,21 +134,21 @@ function countSub(dish_id) {
 }
 
 function submit() {
-  if(!items.value)
+  if (!items.value)
     return
   let empty = true
   items.value.forEach(item => {
-    if(item.number>0)
+    if (item.number > 0)
       empty = false
   })
-  if(!empty) {
+  if (!empty) {
     orderStore.order_id = items.value[0].order_id
     merchantStore.merchant_id = merchantInfo.value.id
     router.push({
       name: "orderPage"
     })
-  }else{
-    alert("订单为空")
+  } else {
+    ElMessage.error("订单为空")
   }
 }
 
@@ -151,166 +168,12 @@ function backBtn() {
 </script>
 
 <style scoped>
-.background {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.top-bar {
-  height: 80px;
-  background-color: #ff9100;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.top-bar-left {
-  display: flex;
-  flex: 1;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  width: 100%;
-}
-
-.top-bar-right {
-  display: flex;
-  flex-direction: column;
-  flex: 5;
-}
-
-.backBtn {
-  background-color: #ff4d00;
-  height: 80%;
-  aspect-ratio: 1 / 1;
-  border: none;
-  border-radius: 100px;
-  margin: 10px;
-  font-size: 30px;
-  color: #fff;
-}
-
-.menu {
-  display: flex;
-  flex-direction: row;
-  background-color: #ffbb00;
-  flex: 1;
-  overflow: hidden;
-}
-
-.type {
-  overflow-y: auto;
-  background-color: #ffa600;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
 .typeContent {
-  margin: 10px;
-  line-height: 50px;
-  font-size: 25px;
-  font-weight: bold;
-  align-content: center;
-  text-align: center;
-  font-family: kaiti;
-}
-
-.dish {
-  overflow-y: auto;
-  flex: 2;
+  padding: 0 10vw;
   display: flex;
-  flex-direction: column;
-}
-
-.dishContent {
-  display: flex;
-  flex-direction: row;
-}
-
-.dishImage {
-  width: 100px;
-  height: 100px;
-  padding: 10px;
-  border-radius: 20px;
-}
-
-.dishInfo {
-  margin: 20px
-}
-
-.dishName {
-  font-size: 20px;
-  font-weight: bold;
-}
-
-.dishPrice {
-  font-size: 20px;
-  font-weight: bold;
-  color: red;
-}
-
-.count {
-  display: flex;
-  flex-direction: row;
-  height: 20px;
-  gap: 10px;
   align-items: center;
-}
-
-.countBtn {
-  height: 20px;
-  aspect-ratio: 1 / 1;
-  border-radius: 20px;
-  border: none;
-}
-
-.countNumber {
-  height: 20px;
+  justify-content: center;
+  height: 7vh;
   text-align: center;
-}
-
-.merchantName {
-  font-size: 30px;
-  font-weight: bold;
-  margin: 5px;
-}
-
-.merchantAddress {
-  font-size: 15px;
-  margin: 5px;
-}
-
-.bottom-bar {
-  height: 10vh;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  background-color: #ffa600;
-}
-
-.total-price {
-  flex: 1;
-  height: 100%;
-  font-size: 40px;
-  font-weight: bold;
-  text-align: center;
-  align-content: center;
-  color: red;
-}
-
-.submitBtn {
-  height: 70%;
-  width: 100px;
-  margin-right: 20px;
-  background-color: #ff6a00;
-  border-radius: 20px;
-  border: none;
-  font-size: 20px;
-  font-weight: bold;
-  color: white;
 }
 </style>

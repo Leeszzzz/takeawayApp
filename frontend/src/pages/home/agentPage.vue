@@ -6,6 +6,7 @@
         {{ current_chat_id === -1 ? "新对话" : titles.find(title => title.id === current_chat_id)?.name }}
       </el-text>
     </el-header>
+    <el-divider style="margin: 0"/>
     <el-main class="chatContent">
       <el-scrollbar class="messageContent" v-if="messages.length">
         <div v-for="(message,i) in messages" :key="i">
