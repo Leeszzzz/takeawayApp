@@ -1,17 +1,25 @@
 <template>
-  <div v-if="dish" class="background">
-    <div class="backContent">
-      <button class="backBtn" @click="backBtn">⬅</button>
-    </div>
-    <img class="dishImg" :src="dish.image" alt=""/>
-    <div class="dishName">{{dish.name}}</div>
-    <div class="dishPrice">{{dish.price+"￥"}}</div>
-    <div class="dishInfo">{{dish.info}}</div>
-  </div>
+  <el-container v-if="dish">
+    <el-header>
+      <el-button style="margin-top: 2vh" @click="backBtn">返回</el-button>
+    </el-header>
+    <el-divider style="margin: 0"/>
+    <el-main style="display: flex;flex-direction: column;flex:1;justify-content: center;align-items: center;">
+      <el-image style="height: 60vw;width: 80vw" fit="cover" :src="dish.image" alt=""/>
+      <div style="width: 100%;display: flex;flex-direction: column;">
+        <div style="display: flex;flex-direction: column;padding: 5vw">
+          <el-text style="width: 80%;font-size: 25px;font-weight: bolder;color: black">{{ dish.name }}</el-text>
+          <el-text style="width: 80%;font-size: larger;font-weight: bolder;color: red">{{ dish.price + "￥" }}</el-text>
+        </div>
+        <el-divider style="margin: 0"/>
+        <el-text style="width: 80%;font-size: larger;margin: 5vw">{{ dish.info }}</el-text>
+      </div>
+    </el-main>
+  </el-container>
 </template>
 
 <script setup>
-import {useRoute,useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {onMounted, ref} from "vue";
 import {dishApi} from "../../api/index.js";
 import {useDishStore} from "../../stores/useDishStore.js";
@@ -33,64 +41,4 @@ function backBtn() {
 </script>
 
 <style scoped>
-
-.background {
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: #ffbb00;
-  align-items: center;
-}
-
-.backContent {
-  position: absolute;
-  top:10px;
-  left:20px;
-}
-
-.backBtn {
-  background-color: #ff4d00;
-  height: 50px;
-  aspect-ratio: 1 / 1;
-  border: none;
-  border-radius: 100px;
-  margin: 10px;
-  font-size: 30px;
-  color: #fff;
-}
-
-.dishImg {
-  flex: 2;
-  width: 90%;
-  padding: 10px;
-  border-radius: 20px;
-}
-
-.dishName {
-  width: 100%;
-  height: 50px;
-  font-size: 30px;
-  font-weight: bold;
-  padding-left: 50px;
-}
-
-.dishPrice {
-  width: 100%;
-  height: 50px;
-  font-size: 30px;
-  font-weight: bold;
-  padding-left: 50px;
-  color: red;
-}
-
-.dishInfo {
-  flex: 2;
-  width: 80%;
-  margin-bottom: 10px;
-  font-size: 20px;
-  background-color: #fff;
-  border-radius: 5px;
-}
-
 </style>

@@ -19,6 +19,7 @@ class OrderItemRepository:
                 .filter(
             OrderInfo.user_id == user_id,
             OrderItem.order_id == order_id,
+            OrderItem.number > 0
         ).all())
 
     def get_item_by_order_id_and_dish_id(self, order_id, dish_id, db):
