@@ -17,16 +17,30 @@
         <div style="display: flex;flex-direction: row;">
           <el-image style="height: 20vw;width: 30vw" :src="dishes?.find(dish=>dish.id === item.dish_id)?.image" alt=""/>
           <div style="display: flex;flex-direction: column;padding: 2vw;flex:1;font-family: fangsong;gap: 1vw">
-            <el-text style="width: 100%;font-size: larger;font-weight: bolder;color: black">{{ item.dish_name }}</el-text>
-            <el-text style="width: 100%;font-size: larger;font-weight: bolder;color: red">{{ item.dish_price }}￥</el-text>
+            <el-text style="width: 100%;font-size: larger;font-weight: bolder;color: black">{{
+                item.dish_name
+              }}
+            </el-text>
+            <el-text style="width: 100%;font-size: larger;font-weight: bolder;color: red">{{
+                item.dish_price
+              }}￥
+            </el-text>
             <el-text style="width: 100%;font-size: medium;color: black">×{{ item.number }}份</el-text>
           </div>
         </div>
       </el-card>
     </el-main>
     <el-footer style="height: 10vh;display: flex;flex-direction: row;justify-content: right; align-items: center;">
-      <el-button>取消</el-button>
-      <el-button @click="submit()">确认订单</el-button>
+      <el-popconfirm
+          confirm-button-text="确定"
+          cancel-button-text="取消"
+          title="确定取消订单？"
+          @confirm="cancelOrder()">
+        <template #reference>
+        <el-button>取消</el-button>
+        </template>
+      </el-popconfirm>
+      <el-button @click="submitOrder()">确认订单</el-button>
     </el-footer>
   </el-container>
 </template>
@@ -38,6 +52,7 @@ import {dishApi, orderApi} from "../../api/index.js";
 import {useOrderStore} from "../../stores/useOrderStore.js";
 import {useMerchantStore} from "../../stores/useMerchantStore.js";
 import {useUserStore} from "../../stores/useUserStore.js";
+import {ElMessage} from "element-plus";
 
 const router = useRouter()
 const orderStore = useOrderStore()
@@ -64,11 +79,22 @@ function cancel() {
   router.back()
 }
 
-function submit() {
+function submitOrder() {
   orderApi.submitOrder(orderStore.order_id).then((res) => {
     router.push({
       name: 'menuPage'
     })
+  })
+}
+
+function cancelOrder() {
+  orderApi.cancelOrder(orderStore.order_id).then((res) => {
+    if (res.data.status === 0) {
+      ElMessage.success("订单已取消")
+      router.push({
+        name: 'menuPage'
+      })
+    }
   })
 }
 </script>

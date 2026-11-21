@@ -33,25 +33,30 @@
       </div>
     </el-main>
   </el-container>
-  <el-drawer v-model="historyShow" size="80%" direction="ltr" class="historyContent">
-    <div class="titleContent">
-      <div class="titleNameContent" v-for="(title,i) in titles" :key="i">
-        <el-text class="titleName" @click="changeChat(title)">
-          {{ title.name }}
-        </el-text>
-        <el-dropdown>
-          <el-button>编辑</el-button>
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item @click="updateTitle(title)">设置标题</el-dropdown-item>
-              <el-dropdown-item @click="generateTitle(title)">重新生成</el-dropdown-item>
-              <el-dropdown-item @click="archiveTitle(title)">归档</el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+  <el-drawer v-model="historyShow" size="80%" direction="ltr" class="historyContent" :with-header="false">
+    <div style="display: flex;flex-direction: column;justify-content: space-between;height: 100%;">
+      <div class="titleContent">
+        <div class="titleNameContent" v-for="(title,i) in titles" :key="i">
+          <el-text class="titleName" @click="changeChat(title)">
+            {{ title.name }}
+          </el-text>
+          <el-dropdown>
+            <el-button>编辑</el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="updateTitle(title)">设置标题</el-dropdown-item>
+                <el-dropdown-item @click="generateTitle(title)">重新生成</el-dropdown-item>
+                <el-dropdown-item @click="archiveTitle(title)">归档</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </div>
+      <div>
+        <el-button @click="historyShow = false" style="margin:2vh">返回</el-button>
+        <el-button @click="newChat" style="margin:2vh">新对话</el-button>
       </div>
     </div>
-    <el-button @click="newChat" style="margin:2vh">新对话</el-button>
   </el-drawer>
 </template>
 

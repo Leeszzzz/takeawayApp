@@ -48,3 +48,7 @@ def sub_order_item(req: SubOrderItem, user_id: CurrentUserId, db: Session = Depe
 @router.post("/submit")
 def submit_order(req: SubmitOrder, user_id: CurrentUserId, db: Session = Depends(get_db)):
     return order_service.submit_order(req.order_id, user_id, db)
+
+@router.post("/cancel")
+def cancel_order(req: CancelOrder,user_id: CurrentUserId, db: Session = Depends(get_db)):
+    return order_service.cancel_order(req.order_id, user_id, db)

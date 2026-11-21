@@ -46,12 +46,14 @@ onMounted(async () => {
 
 function getStatus(status) {
   switch (status) {
+    case 0:
+      return "已取消"
     case 1:
       return "未提交"
     case 2:
-      return "待取餐"
+      return "待骑手取餐"
     case 3:
-      return "待送达"
+      return "待骑手送达"
     case 4:
       return "已完成"
     default:

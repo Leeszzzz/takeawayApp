@@ -15,3 +15,6 @@ class GetOrderByMerchantId(BaseModel):
 
 class SubmitOrder(BaseModel):
     order_id: int
+
+class CancelOrder(BaseModel):
+    order_id: int

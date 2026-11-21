@@ -108,3 +108,6 @@ class OrderService:
 
     def submit_order(self, order_id, user_id, db: Session):
         return self.order_info_repository.submit_order(order_id, user_id, db)
+
+    def cancel_order(self, order_id, user_id, db: Session):
+        return self.order_info_repository.cancel_order(order_id, user_id, db)

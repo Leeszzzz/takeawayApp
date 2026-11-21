@@ -37,3 +37,9 @@ export function submitOrder(orderId) {
         order_id: orderId
     });
 }
+
+export function cancelOrder(orderId) {
+    return request.post("/order/cancel", {
+        order_id: orderId
+    })
+}
