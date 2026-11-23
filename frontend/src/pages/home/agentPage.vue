@@ -13,12 +13,13 @@
           <el-text v-if="message.type === 'reasoning_content'" class="ReasoningMessage">
             {{ message.content }}
           </el-text>
-          <el-text v-else-if="message.type === 'content'" class="AIMessage">
-            {{ message.content }}
+          <el-text v-else-if="message.type === 'content'" v-html="renderMd(message.content)" class="AIMessage"/>
+          <el-text v-else-if="message.type === 'tool_calls'" class="toolMessage">
+            调用工具 {{ message.content }}
           </el-text>
-          <el-text v-else-if="message.type === 'tool_calls' || message.type === 'tool_return'" class="toolMessage">
-            {{ message.content }}
-          </el-text>
+<!--          <el-text v-else-if="message.type === 'tool_return'" class="toolMessage">-->
+<!--            工具返回 {{ message.content }}-->
+<!--          </el-text>-->
           <el-text v-else-if="message.type === 'human'" class="humanMessage">
             {{ message.content }}
           </el-text>
@@ -29,7 +30,7 @@
       </el-text>
       <div class="textareaContent">
         <el-input type="textarea" class="textarea" v-model="humanMsg"/>
-        <el-button class="sendBtn" @click="sendMsg" :disabled="isSending">发送</el-button>
+        <el-button class="sendBtn" @click="sendMsg" :disabled="isSending" @keydown="onKeydown">发送</el-button>
       </div>
     </el-main>
   </el-container>
@@ -61,10 +62,12 @@
 </template>
 
 <script setup>
-import {onMounted, reactive, ref} from "vue";
+import {onMounted, reactive, ref, computed, toRef} from "vue";
 import {chatApi, agentApi} from "../../api/index.js";
 import {useUserStore} from "../../stores/useUserStore.js";
 import {ElMessage, ElMessageBox} from "element-plus";
+import DOMPurify from "dompurify";
+import {marked} from "marked";
 
 const userStore = useUserStore()
 const messages = ref([])
@@ -145,6 +148,18 @@ async function sendMsg() {
   )
 }
 
+function onKeydown(e) {
+  if (e.key !== 'Enter') return
+  // 不拦截输入法
+  if (e.isComposing || e.keyCode === 229) return
+  // Shift+Enter换行
+  if (e.shiftKey) return
+  // 阻止默认换行
+  e.preventDefault()
+  if (isSending.value) return
+  sendMsg()
+}
+
 async function changeChat(title) {
   const res = await agentApi.getMessagesByChatId(title.id)
   messages.value = res.data
@@ -200,7 +215,16 @@ function newChat() {
   current_chat_id.value = -1
   messages.value = []
 }
+// 渲染MD格式
+const mdCache = new Map()
 
+function renderMd(content) {
+  if (!content) return ''
+  if (mdCache.has(content)) return mdCache.get(content)
+  const html = DOMPurify.sanitize(marked.parse(content))
+  mdCache.set(content, html)
+  return html
+}
 </script>
 
 <style scoped>

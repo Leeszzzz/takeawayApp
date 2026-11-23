@@ -14,7 +14,7 @@ order_service = OrderService()
 async def generate(agent, msg, user_id, chat_id):
     config = {
         "configurable": {
-            "thread_id": chat_id
+            "thread_id": str(chat_id)
         }
     }
     async for mode, data in agent.astream(
@@ -28,17 +28,21 @@ async def generate(agent, msg, user_id, chat_id):
                 chunk, meta = data
                 # event类型为content也会返回工具返回后的消息，通过meta的langgraph_node字段过滤，工具节点为tools，模型节点为model
                 if chunk.content and meta.get("langgraph_node") == "model":
+                    # 正文内容
                     yield f"event:content\ndata: {chunk.content}\n\n"
                 reasoning_content = chunk.additional_kwargs.get("reasoning_content", "")
                 if reasoning_content:
+                    # 思考内容
                     yield f"event:reasoning_content\ndata: {reasoning_content}\n\n"
             case "updates":
                 for key, value in data.items():
                     for message in value["messages"]:
+                        # 工具名称
                         if hasattr(message, "tool_calls") and message.tool_calls:
                             yield f"event:tool_calls\ndata: {message.tool_calls[0]['name']}\n\n"
-                        if message.type == "tool":
-                            yield f"event:tool_return\ndata: {message.content}\n\n"
+                        # 工具返回内容 (暂弃)
+                        # if message.type == "tool":
+                        #     yield f"event:tool_return\ndata: {message.content}\n\n"
 
 
 class AgentService:
@@ -60,7 +64,7 @@ class AgentService:
 
         config = {
             "configurable": {
-                "thread_id": chat_id
+                "thread_id": str(chat_id)
             }
         }
         state = agent.get_state(config)
@@ -90,9 +94,10 @@ class AgentService:
                                     "type": "tool_calls",
                                     "content": tool_call.get("name")
                                 })
-                    case "tool":
-                        chats.append({
-                            "type": "tool_return",
-                            "content": message.content
-                        })
+                    # 返回工具内容暂弃
+                    # case "tool":
+                    #     chats.append({
+                    #         "type": "tool_return",
+                    #         "content": message.content
+                    #     })
         return chats
