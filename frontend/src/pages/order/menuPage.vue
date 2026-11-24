@@ -12,16 +12,20 @@
     <el-divider style="margin: 0"/>
     <el-container v-if="dishes" style="min-height: 0;">
       <el-aside style="width: auto; min-height: 0; overflow: hidden;">
-        <el-scrollbar>
+        <div style="height: 100%;width:100%;overflow-y: auto;scrollbar-width: none;">
           <ul style="margin: 0;padding: 0;font-size: large;font-family: fangsong;font-weight: bolder">
-            <li class="typeContent" @click="changeType(null)">全部</li>
             <li class="typeContent"
+                :class="{active:currentType === null}"
+                @click="changeType(null)">全部
+            </li>
+            <li class="typeContent"
+                :class="{active:currentType === dish.type}"
                 v-for="(dish,i) in dishes"
                 :key="i"
                 @click="changeType(dish.type)">{{ dish.type }}
             </li>
           </ul>
-        </el-scrollbar>
+        </div>
       </el-aside>
       <el-divider style="margin: 0;height: 100%" direction="vertical"/>
       <el-container>
@@ -61,9 +65,12 @@
         <el-divider style="margin: 0"/>
         <el-footer
             style="height:10vh;display: flex;flex-direction: row;justify-content: space-between;align-items: center;gap: 10vw;">
-          <el-button icon="ShoppingCart" circle style="width:15vw;height: 15vw;" @click="showItems"/>
-          <div
-              style="height:10vh;display: flex;flex-direction: row;justify-content: center;align-items: center;gap: 10vw;">
+          <el-button circle style="width:15vw;height: 15vw;" @click="showItems">
+            <el-icon :size="'7vw'">
+              <ShoppingCart />
+            </el-icon>
+          </el-button>
+          <div style="height:10vh;display: flex;flex-direction: row;justify-content: center;align-items: center;gap: 10vw;">
             <el-text style="font-size: large;color: red;font-family: fangsong;font-weight: bolder">
               {{ sumPrice(items) || 0 }}￥
             </el-text>
@@ -73,7 +80,7 @@
       </el-container>
     </el-container>
   </el-container>
-  <el-drawer v-model="showItemsDraw" direction="btt" size="50%" :with-header="false" style="padding-top: 2vh">
+  <el-drawer v-model="showItemsDraw" direction="btt" size="80%" title="购物车" style="padding-top: 2vh">
     <div style="min-height: 0;flex:1;display: flex;flex-direction: column;gap: 2vh;">
       <el-card style="flex-shrink: 0;"
                v-for="(item,i) in items"
@@ -117,6 +124,7 @@ const merchantInfo = ref()
 const order = ref()
 const items = ref([])
 const showItemsDraw = ref(false)
+const currentType = ref(null)
 
 onMounted(async () => {
   const dishRes = await dishApi.getDishByMerchantId(merchantStore.merchant_id)
@@ -145,6 +153,9 @@ function sumPrice(items) {
 }
 
 function changeType(dishType) {
+  // 改样式
+  currentType.value = dishType
+  // 改内容
   if (!dishType) {
     insightDishes.value = dishes.value
   } else {
@@ -215,4 +226,10 @@ function backBtn() {
   height: 7vh;
   text-align: center;
 }
+
+.typeContent.active {
+  background-color: #409EFF;
+  transform: scale(0.98);
+}
+
 </style>

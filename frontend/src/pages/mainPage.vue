@@ -4,21 +4,27 @@
       <router-view/>
     </div>
     <el-menu class="nav">
-      <el-menu-item class="navContent" >
-        <router-link :to="{name:'homePage'}" style="height: 100%;width: 100%" >主页</router-link>
+      <el-menu-item class="navContent">
+        <router-link :to="{name:'homePage'}" style="height: 100%;width: 100%">主页</router-link>
       </el-menu-item>
-      <el-menu-item class="navContent" >
-        <router-link :to="{name:'agentPage'}" style="height: 100%;width: 100%" >AI助手</router-link>
-      </el-menu-item>
-      <el-menu-item class="navContent" >
-        <router-link :to="{name:'userPage'}" style="height: 100%;width: 100%" >我的</router-link>
+      <el-button style="width: 18vw;height: 18vw; border: none; padding: 10px;" @click="router.push({name:'agentPage'})">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <img :src="aiIcon" alt="AI" style="width: 40px; height: 40px; object-fit: contain;"/>
+          <el-text>AI助手</el-text>
+        </div>
+      </el-button>
+      <el-menu-item class="navContent">
+        <router-link :to="{name:'userPage'}" style="height: 100%;width: 100%">我的</router-link>
       </el-menu-item>
     </el-menu>
   </div>
 </template>
 
 <script setup>
+import {useRouter} from "vue-router";
+import aiIcon from "../assets/ai-icon.png";
 
+const router = useRouter();
 </script>
 
 
