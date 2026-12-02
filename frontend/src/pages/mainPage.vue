@@ -3,20 +3,30 @@
     <div class="mainContent">
       <router-view/>
     </div>
-    <el-menu class="nav">
-      <el-menu-item class="navContent">
-        <router-link :to="{name:'homePage'}" style="height: 100%;width: 100%">主页</router-link>
-      </el-menu-item>
-      <el-button style="width: 18vw;height: 18vw; border: none; padding: 10px;" @click="router.push({name:'agentPage'})">
+    <el-button-group class="nav">
+      <el-button style="height:100%;flex:2;" @click=toHomePage()>
+        <div style="height:100%;flex:2;display: flex;flex-direction: column;gap: 8px;">
+          <el-icon :size="30">
+            <house/>
+          </el-icon>
+          <el-text>主页</el-text>
+        </div>
+      </el-button>
+      <el-button style="width: 18vw;height: 18vw; border: none; padding: 10px;" @click=toAgentPage()>
         <div style="display: flex; flex-direction: column; gap: 8px;">
           <img :src="aiIcon" alt="AI" style="width: 40px; height: 40px; object-fit: contain;"/>
           <el-text>AI助手</el-text>
         </div>
       </el-button>
-      <el-menu-item class="navContent">
-        <router-link :to="{name:'userPage'}" style="height: 100%;width: 100%">我的</router-link>
-      </el-menu-item>
-    </el-menu>
+      <el-button style="height:100%;flex:2;" @click=toUserPage()>
+        <div style="height:100%;flex:2;display: flex;flex-direction: column;gap: 8px;">
+          <el-icon :size="30">
+            <user/>
+          </el-icon>
+          <el-text>我的</el-text>
+        </div>
+      </el-button>
+    </el-button-group>
   </div>
 </template>
 
@@ -25,8 +35,25 @@ import {useRouter} from "vue-router";
 import aiIcon from "../assets/ai-icon.png";
 
 const router = useRouter();
-</script>
 
+function toHomePage(){
+  router.push({
+    name: "homePage",
+  })
+}
+
+function toAgentPage(){
+  router.push({
+    name: "agentPage",
+  })
+}
+
+function toUserPage(){
+  router.push({
+    name: "userPage",
+  })
+}
+</script>
 
 <style scoped>
 .background {

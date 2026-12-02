@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import HTTPException, status, UploadFile, File
 from sqlalchemy.orm import Session
 
-from core.security import hash_password, verify_password, create_access_token
+from core.security import hash_password, verify_password, create_user_access_token
 from repository.user_repository import *
 
 
@@ -39,7 +39,7 @@ class UserService:
                 status.HTTP_401_UNAUTHORIZED, "手机号或密码错误"
             )
         return {
-            "access_token": create_access_token(user.id),
+            "access_token": create_user_access_token(user.id),
             "token_type": "bearer",
             "user": user,
         }
