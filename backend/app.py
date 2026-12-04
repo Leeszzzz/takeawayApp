@@ -16,6 +16,7 @@ from api.classification import router as classification_router
 from api.order import router as order_router
 from api.agent import router as agent_router
 from api.chat import router as chat_router
+from api.auth import router as auth_router
 from agent.tools import *
 
 @asynccontextmanager
@@ -52,6 +53,7 @@ app.add_middleware(
 
 app.mount("/images", StaticFiles(directory="static/images"))
 
+app.include_router(auth_router)
 app.include_router(user_router)
 app.include_router(merchant_router)
 app.include_router(dish_router)

@@ -1,3 +1,4 @@
+export * as authApi from "./auth.js"
 export * as userApi from "./user.js";
 export * as dishApi from "./dish.js";
 export * as classificationApi from "./classification.js";

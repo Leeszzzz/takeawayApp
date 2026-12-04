@@ -19,11 +19,6 @@ def register(req: RegisterIn, db: Session = Depends(get_db)):
     return user_service.register(req, db)
 
 
-@router.post("/login", response_model=LoginOut)
-def login(req: LoginIn, db: Session = Depends(get_db)):
-    return user_service.login(req, db)
-
-
 @router.get("/me", response_model=UserOut)
 def me(user_id: CurrentUserId, db: Session = Depends(get_db)):
     user = user_service.get_user_by_user_id(user_id, db)

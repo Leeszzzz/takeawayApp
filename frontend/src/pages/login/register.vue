@@ -7,7 +7,7 @@
       <el-card style="width: 90%">
         <template #header>
           <div style="text-align: center;">
-            <el-text style="font-size: 20px;font-weight: bolder">注 册</el-text>
+            <el-text style="font-size: 20px;font-weight: bolder">{{ currentIdentity }}注册</el-text>
           </div>
         </template>
         <el-form label-width="auto">
@@ -23,6 +23,20 @@
         </el-form>
         <template #footer>
           <div style="display: flex; justify-content: right; gap: 5vw;">
+            <el-dropdown style="align-self: flex-end">
+              <el-button>切换</el-button>
+              <template #dropdown>
+                <el-dropdown-item @click="currentIdentity = identities.user" v-if="currentIdentity !== identities.user">
+                  用户
+                </el-dropdown-item>
+                <el-dropdown-item @click="currentIdentity = identities.merchant"
+                                  v-if="currentIdentity !== identities.merchant">商家
+                </el-dropdown-item>
+                <el-dropdown-item @click="currentIdentity = identities.rider"
+                                  v-if="currentIdentity !== identities.rider">骑手
+                </el-dropdown-item>
+              </template>
+            </el-dropdown>
             <el-button @click="login">前往登录</el-button>
             <el-button @click="register">注册</el-button>
           </div>
@@ -37,6 +51,7 @@ import {useRouter} from "vue-router";
 import {ref} from "vue";
 import {useUserStore} from "../../stores/useUserStore.js";
 import {userApi} from "../../api/index.js";
+import {ElMessage} from "element-plus";
 
 const router = useRouter();
 const form = ref({
@@ -44,6 +59,8 @@ const form = ref({
   password: "",
   confirmPassword: "",
 })
+const identities = ref({user: "用户", merchant: "商家", rider: "骑手"});
+const currentIdentity = ref(identities.value.user);
 
 function checkPassword(password) {
   if (password.length < 8) {
@@ -63,7 +80,23 @@ async function register() {
     return;
   }
   //注册请求
-  const registerRes = await userApi.register(form.value.phone,form.value.password)
+  switch (currentIdentity.value) {
+    case identities.value.user:
+      //用户注册请求
+      const registerRes = await userApi.register(form.value.phone, form.value.password)
+      break;
+    case identities.value.merchant:
+      //商家注册请求
+      ElMessage.success("商家注册")
+      break;
+    case identities.value.rider:
+      //骑手注册请求
+      ElMessage.success("骑手注册")
+      break;
+    default:
+      ElMessage.error("身份错误")
+      return;
+  }
   //注册完后重新登录
   router.push({
     name: "loginPage"

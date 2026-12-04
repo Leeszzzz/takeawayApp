@@ -9,13 +9,6 @@ export function register(phone, password, name, address) {
     })
 }
 
-export function login(phone, password) {
-    return request.post("/user/login", {
-        phone: phone,
-        password: password,
-    })
-}
-
 export function me() {
     return request.get("/user/me")
 }
