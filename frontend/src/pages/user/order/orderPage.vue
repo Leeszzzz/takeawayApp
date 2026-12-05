@@ -48,10 +48,10 @@
 <script setup>
 import {useRouter} from 'vue-router'
 import {onMounted, ref} from "vue";
-import {dishApi, orderApi} from "../../api/index.js";
-import {useOrderStore} from "../../stores/useOrderStore.js";
-import {useMerchantStore} from "../../stores/useMerchantStore.js";
-import {useUserStore} from "../../stores/useUserStore.js";
+import {dishApi, orderApi} from "../../../api/index.js";
+import {useOrderStore} from "../../../stores/useOrderStore.js";
+import {useMerchantStore} from "../../../stores/useMerchantStore.js";
+import {useUserStore} from "../../../stores/useUserStore.js";
 import {ElMessage} from "element-plus";
 
 const router = useRouter()
@@ -82,7 +82,7 @@ function cancel() {
 function submitOrder() {
   orderApi.submitOrder(orderStore.order_id).then((res) => {
     router.push({
-      name: 'menuPage'
+      name: 'userMenuPage'
     })
   })
 }
@@ -92,7 +92,7 @@ function cancelOrder() {
     if (res.data.status === 0) {
       ElMessage.success("订单已取消")
       router.push({
-        name: 'menuPage'
+        name: 'userMenuPage'
       })
     }
   })

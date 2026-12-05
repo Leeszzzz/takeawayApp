@@ -3,7 +3,7 @@
     <el-header style="height: 5vh; padding: 0; display: flex">
       <el-button
           style="height: 100%; width: 15%"
-          @click="router.push({ name: 'homePage' })">
+          @click="router.back()">
         <el-icon><ArrowLeft /></el-icon>
       </el-button>
       <el-input
@@ -36,10 +36,10 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { dishApi } from '../../api/index.js'
+import { dishApi } from '../../../api/index.js'
 import { useRouter } from 'vue-router'
-import { useMerchantStore } from '../../stores/useMerchantStore.js'
-import { useClassificationStore } from '../../stores/useClassificationStore.js'
+import { useMerchantStore } from '../../../stores/useMerchantStore.js'
+import { useClassificationStore } from '../../../stores/useClassificationStore.js'
 import { Search, ArrowLeft } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -61,7 +61,7 @@ async function search(search_content) {
 
 function toMenu(dish) {
   merchantStore.merchant_id = dish.merchant_id
-  router.push({ name: 'menuPage' })
+  router.push({ name: 'userMenuPage' })
 }
 </script>
 

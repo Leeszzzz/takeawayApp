@@ -32,25 +32,30 @@
 
 <script setup>
 import {useRouter} from "vue-router";
-import aiIcon from "../assets/ai-icon.png";
+import aiIcon from "../../assets/ai-icon.png";
+import {onMounted} from "vue";
 
 const router = useRouter();
 
+onMounted(async () => {
+
+})
+
 function toHomePage(){
   router.push({
-    name: "homePage",
+    name: "userHomePage",
   })
 }
 
 function toAgentPage(){
   router.push({
-    name: "agentPage",
+    name: "userAgentPage",
   })
 }
 
 function toUserPage(){
   router.push({
-    name: "userPage",
+    name: "userInfoPage",
   })
 }
 </script>

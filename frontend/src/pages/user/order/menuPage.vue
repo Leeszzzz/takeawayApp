@@ -106,11 +106,11 @@
 <script setup>
 import {onMounted, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
-import {dishApi, merchantApi, orderApi} from "../../api/index.js";
-import {useMerchantStore} from "../../stores/useMerchantStore.js";
-import {useDishStore} from "../../stores/useDishStore.js";
-import {useOrderStore} from "../../stores/useOrderStore.js";
-import {useUserStore} from "../../stores/useUserStore.js";
+import {dishApi, merchantApi, orderApi} from "../../../api/index.js";
+import {useMerchantStore} from "../../../stores/useMerchantStore.js";
+import {useDishStore} from "../../../stores/useDishStore.js";
+import {useOrderStore} from "../../../stores/useOrderStore.js";
+import {useUserStore} from "../../../stores/useUserStore.js";
 import {ElMessage} from "element-plus";
 
 const router = useRouter();
@@ -195,7 +195,7 @@ function submit() {
     orderStore.order_id = items.value[0].order_id
     merchantStore.merchant_id = merchantInfo.value.id
     router.push({
-      name: "orderPage"
+      name: "userOrderPage"
     })
   } else {
     ElMessage.error("订单为空")
@@ -206,13 +206,13 @@ function toDish(dish_id) {
   dishStore.dish_id = dish_id
   merchantStore.merchant_id = merchantInfo.value.id
   router.push({
-    name: "dishPage"
+    name: "userDishPage"
   })
 }
 
 function backBtn() {
   router.push({
-    name: "homePage"
+    name: "userHomePage"
   })
 }
 </script>

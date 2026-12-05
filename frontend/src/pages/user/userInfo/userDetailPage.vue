@@ -56,10 +56,10 @@
 </template>
 
 <script setup>
-import {useUserStore} from "../../stores/useUserStore.js";
+import {useUserStore} from "../../../stores/useUserStore.js";
 import {ref} from "vue";
 import {useRouter} from "vue-router";
-import {userApi} from "../../api/index.js";
+import {userApi} from "../../../api/index.js";
 import {VueCropper} from 'vue-cropper'
 import 'vue-cropper/dist/index.css'
 import {ElMessage} from 'element-plus'

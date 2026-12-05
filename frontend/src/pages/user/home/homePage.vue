@@ -29,10 +29,10 @@
 
 <script setup>
 import {ref, onMounted} from 'vue';
-import {dishApi, classificationApi} from "../../api/index.js"
+import {dishApi, classificationApi} from "../../../api/index.js"
 import {useRouter} from 'vue-router'
-import {useMerchantStore} from "../../stores/useMerchantStore.js";
-import {useClassificationStore} from "../../stores/useClassificationStore.js";
+import {useMerchantStore} from "../../../stores/useMerchantStore.js";
+import {useClassificationStore} from "../../../stores/useClassificationStore.js";
 import {Search} from "@element-plus/icons-vue"
 
 const router = useRouter()
@@ -63,14 +63,14 @@ async function search(search_content) {
 function toMenu(dish) {
   merchantStore.merchant_id = dish.merchant_id
   router.push({
-    name: "menuPage"
+    name: "userMenuPage"
   })
 }
 
 function toFilteredDishPage(classification_id) {
   classificationStore.classification_id = classification_id
   router.push({
-    name: "filteredDishPage"
+    name: "userFilteredDishPage"
   })
 }
 </script>

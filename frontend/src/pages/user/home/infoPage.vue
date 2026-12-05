@@ -21,7 +21,7 @@
             style="width: 100%;display: flex;flex-direction: column;align-items: start;justify-content: start;gap: 10px;">
           <el-button @click="toOrderHistoryPage" style="height: 5vh;width: 50vw;align-self: center;">历史订单
           </el-button>
-          <el-button @click="toInfoPage" style="height: 5vh;width: 50vw;align-self: center;">修改个人信息</el-button>
+          <el-button @click="toDetailPage" style="height: 5vh;width: 50vw;align-self: center;">修改个人信息</el-button>
           <el-button @click="logout" style="height: 5vh;width: 50vw;align-self: center;">退出登录</el-button>
         </div>
       </div>
@@ -34,7 +34,7 @@
 
 <script setup>
 import {onMounted, ref} from "vue";
-import {useUserStore} from "../../stores/useUserStore.js";
+import {useUserStore} from "../../../stores/useUserStore.js";
 import {useRouter} from "vue-router"
 
 const userStore = useUserStore();
@@ -55,15 +55,15 @@ function logout() {
   })
 }
 
-function toInfoPage() {
+function toDetailPage() {
   router.push({
-    name: "userInfoPage",
+    name: "userDetailPage",
   })
 }
 
 function toOrderHistoryPage() {
   router.push({
-    name: "orderHistoryPage",
+    name: "userOrderHistoryPage",
   })
 }
 

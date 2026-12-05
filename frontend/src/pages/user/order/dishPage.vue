@@ -21,8 +21,8 @@
 <script setup>
 import {useRoute, useRouter} from "vue-router";
 import {onMounted, ref} from "vue";
-import {dishApi} from "../../api/index.js";
-import {useDishStore} from "../../stores/useDishStore.js";
+import {dishApi} from "../../../api/index.js";
+import {useDishStore} from "../../../stores/useDishStore.js";
 
 const router = useRouter();
 const dishStore = useDishStore()

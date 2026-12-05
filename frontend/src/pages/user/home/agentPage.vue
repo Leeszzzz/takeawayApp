@@ -63,8 +63,8 @@
 
 <script setup>
 import {onMounted, reactive, ref, computed, toRef} from "vue";
-import {chatApi, agentApi} from "../../api/index.js";
-import {useUserStore} from "../../stores/useUserStore.js";
+import {chatApi, agentApi} from "../../../api/index.js";
+import {useUserStore} from "../../../stores/useUserStore.js";
 import {ElMessage, ElMessageBox} from "element-plus";
 import DOMPurify from "dompurify";
 import {marked} from "marked";

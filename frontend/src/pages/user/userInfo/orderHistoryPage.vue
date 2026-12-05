@@ -34,7 +34,7 @@
 <script setup>
 import {useRouter} from "vue-router";
 import {onMounted, ref} from "vue";
-import {orderApi} from "../../api/index.js";
+import {orderApi} from "../../../api/index.js";
 
 const router = useRouter();
 const orderHistories = ref()

@@ -1,38 +1,77 @@
 import {createRouter, createWebHistory} from 'vue-router'
 
-import mainPage from "../pages/mainPage.vue"
-import homePage from "../pages/home/homePage.vue"
-import agentPage from "../pages/home/agentPage.vue";
-import userPage from "../pages/home/userPage.vue"
-import dishPage from "../pages/order/dishPage.vue";
-import menuPage from "../pages/order/menuPage.vue"
-import orderPage from "../pages/order/orderPage.vue"
-import loginPage from "../pages/login/login.vue"
-import registerPage from "../pages/login/register.vue"
-import filteredDishPage from "../pages/order/filteredDishPage.vue";
-import userInfoPage from "../pages/user/userInfoPage.vue";
-import orderHistoryPage from "../pages/user/orderHistoryPage.vue";
+import userLayout from "../pages/user/userLayout.vue"
+import userHomePage from "../pages/user/home/homePage.vue"
+import userAgentPage from "../pages/user/home/agentPage.vue";
+import userInfoPage from "../pages/user/home/infoPage.vue"
+import userDishPage from "../pages/user/order/dishPage.vue";
+import userMenuPage from "../pages/user/order/menuPage.vue"
+import userOrderPage from "../pages/user/order/orderPage.vue"
+import loginPage from "../pages/auth/login.vue"
+import userRegisterPage from "../pages/user/register/register.vue"
+import userFilteredDishPage from "../pages/user/order/filteredDishPage.vue";
+import UserDetailPage from "../pages/user/userInfo/userDetailPage.vue";
+import userOrderHistoryPage from "../pages/user/userInfo/orderHistoryPage.vue";
+import roleLayout from "../pages/roleLayout.vue";
+import merchantLayout from "../pages/merchant/merchantLayout.vue";
+import riderLayout from "../pages/rider/riderLayout.vue";
 
 const routes = [
-    {path: "/", redirect: "/page"},
+    {path: "/login", component: loginPage, name: "loginPage"},
     {
-        //主界面的三个子界面
-        path: "/page", component: mainPage, name: "mainPage",
-        redirect: "/page/home",
+        path: "/",
+        component: roleLayout,
+        name: "roleLayout",
         children: [
-            {path: "/page/home", component: homePage, name: "homePage"},
-            {path: "/page/agent", component: agentPage, name: "agentPage"},
-            {path: "/page/user", component: userPage, name: "userPage"},
+            {path: "", redirect: "user"},
+            // 用户
+            {
+                path: "user",
+                children: [
+                    {
+                        path: "", component: userLayout,
+                        children: [
+                            {path: "", redirect: "/user/home"},
+                            {path: "home", component: userHomePage, name: "userHomePage"},
+                            {path: "agent", component: userAgentPage, name: "userAgentPage"},
+                            {path: "info", component: userInfoPage, name: "userInfoPage"},
+                        ]
+                    },
+                    {path: "register", component: userRegisterPage, name: "userRegisterPage"},
+                    {path: "dish", component: userDishPage, name: "userDishPage"},
+                    {path: "filteredDish", component: userFilteredDishPage, name: "userFilteredDishPage"},
+                    {path: "menu", component: userMenuPage, name: "userMenuPage"},
+                    {path: "order", component: userOrderPage, name: "userOrderPage"},
+                    {path: "detail", component: UserDetailPage, name: "userDetailPage"},
+                    {path: "orderHistory", component: userOrderHistoryPage, name: "userOrderHistoryPage"},
+                ]
+            },
+            // 商家
+            {
+                path: "merchant",
+                children: [
+                    {
+                        path: "", component: merchantLayout,
+                        children: [
+                            {path: "", redirect: "/merchant/home"},
+                        ]
+                    }
+                ]
+            },
+            // 骑手
+            {
+                path: "rider",
+                children: [
+                    {
+                        path: "", component: riderLayout,
+                        children: [
+                            {path: "", redirect: "/rider/home"},
+                        ]
+                    }
+                ]
+            }
         ]
     },
-    {path: "/page/login", component: loginPage, name: "loginPage"},
-    {path: "/page/register", component: registerPage, name: "registerPage"},
-    {path: "/page/dish", component: dishPage, name: "dishPage"},
-    {path: "/page/filteredDish", component: filteredDishPage, name: "filteredDishPage"},
-    {path: "/page/menu", component: menuPage, name: "menuPage"},
-    {path: "/page/order", component: orderPage, name: "orderPage"},
-    {path: "/page/user/userInfo", component: userInfoPage, name: "userInfoPage"},
-    {path: "/page/user/orderHistory", component: orderHistoryPage, name: "orderHistoryPage"},
 ]
 
 export default createRouter(
