@@ -12,3 +12,4 @@ class OrderInfo(Base):
     price_sum = Column(DECIMAL(10, 2), default=0.00,nullable=True)
     create_time = Column(BigInteger, nullable=True)
     submit_time = Column(BigInteger, nullable=True)
+    rider_id = Column(BigInteger, nullable=True)

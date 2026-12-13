@@ -11,3 +11,6 @@ class Merchant(Base):
     address = Column(String(50))
     phone = Column(String(20))
     avatar = Column(String(200))
+    password_hash = Column(String(100),nullable=False)
+    # 序列化 to_dict 时忽略 password_hash 字段
+    serialize_rules = ('-password_hash',)
