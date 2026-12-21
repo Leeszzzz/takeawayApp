@@ -1,0 +1,35 @@
+server:
+  port: ${PORT:8000}
+
+spring:
+  config:
+    import: optional:file:../backend/.env[.properties],optional:file:./.env[.properties]
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${DATABASE_NAME:takeaway_db}?tinyInt1isBit=false
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  mvc:
+    async:
+      request-timeout: 300s
+  ai:
+    deepseek:
+      api-key: ${DEEPSEEK_API_KEY:${API_KEY:unconfigured}}
+      chat:
+        options:
+          model: ${DEEPSEEK_MODEL:deepseek-v4-flash}
+
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: auto
+
+app:
+  images: ${IMAGE_ROOT:../backend/static/images}
+  history: ${CHAT_DB:chat.db}
+  jwt-secret: ${JWT_SECRET:}
