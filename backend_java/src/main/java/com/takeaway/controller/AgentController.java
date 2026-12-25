@@ -6,7 +6,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 @RestController
 @RequiredArgsConstructor
@@ -20,7 +20,7 @@ public class AgentController {
     }
 
     @PostMapping(value = "/chat", produces = "text/event-stream;charset=UTF-8")
-    public StreamingResponseBody chat(@RequestAttribute long userId, @Valid @RequestBody SendMessageRequest req) {
+    public SseEmitter chat(@RequestAttribute long userId, @Valid @RequestBody SendMessageRequest req) {
         return agent.send(userId, req);
     }
 }

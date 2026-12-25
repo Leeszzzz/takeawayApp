@@ -11,7 +11,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import reactor.core.scheduler.Schedulers;
 
 @Service
 @RequiredArgsConstructor
@@ -33,26 +34,38 @@ public class AgentService {
                 .call().content();
     }
 
-    public StreamingResponseBody send(long userId, SendMessageRequest req) {
+    public SseEmitter send(long userId, SendMessageRequest req) {
         var events = messages(userId, req.chatId());
         if (events == null) throw new BusinessException(404, "对话不存在");
-        return output -> {
-            var stream = new ChatStream(output, req.msg());
-            var dishTools = new DishTools(dishes, stream);
-            var orderTools = new OrderTools(userId, orders, stream);
-            var messages = ChatContext.from(events);
-            messages.add(new UserMessage(req.msg()));
-            client.prompt().system("你是外卖的个人助手，擅长使用工具解决问题，一般使用中文对话")
-                    .messages(messages).tools(dishTools, orderTools)
-                    .stream().chatResponse().doOnNext(response -> {
-                        if (response.getResult() == null) return;
-                        var message = response.getResult().getOutput();
-                        for (var part : message.getReasoning()) {
-                            stream.emit("reasoning_content", part.text());
-                        }
-                        stream.emit("content", message.getText());
-                    }).blockLast();
-            history.save(userId, req.chatId(), stream.finish());
-        };
+
+        SseEmitter emitter = new SseEmitter();
+        ChatStream stream = new ChatStream(emitter, req.msg());
+        var messages = ChatContext.from(events);
+        messages.add(new UserMessage(req.msg()));
+        var dishTools = new DishTools(dishes, stream);
+        var orderTools = new OrderTools(userId, orders, stream);
+
+        var subscription = client.prompt()
+                .system("你是外卖的个人助手，擅长使用工具解决问题，一般使用中文对话")
+                .messages(messages)
+                .tools(dishTools, orderTools)
+                .stream().chatResponse()
+                // SSE 写入和 SQLite 操作可能阻塞，避免占用模型的网络线程。
+                .publishOn(Schedulers.boundedElastic())
+                .doOnNext(response -> {
+                    if (response.getResult() == null) return;
+                    var message = response.getResult().getOutput();
+                    for (var part : message.getReasoning()) {
+                        stream.emit("reasoning_content", part.text());
+                    }
+                    stream.emit("content", message.getText());
+                })
+                // 前端在连接关闭后立即请求生成标题，先保存完整对话。
+                .doOnComplete(() -> history.save(userId, req.chatId(), stream.finish()))
+                .then()
+                .subscribe(null, emitter::completeWithError, emitter::complete);
+
+        stream.bind(subscription);
+        return emitter;
     }
 }

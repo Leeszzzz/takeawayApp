@@ -15,6 +15,8 @@ import java.io.IOException;
 import java.net.*;
 import java.net.http.*;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,6 +33,7 @@ class ApiTest {
     @LocalServerPort int port;
     @Autowired JwtService jwtService;
     private static HttpServer model;
+    private static final CountDownLatch modelDisconnected = new CountDownLatch(1);
     private final HttpClient client = HttpClient.newHttpClient();
     private final JsonMapper json = JsonMapper.builder().build();
     private String token;
@@ -41,6 +44,26 @@ class ApiTest {
         model.createContext("/", exchange -> {
             String body = new String(exchange.getRequestBody().readAllBytes(), UTF_8);
             boolean streaming = JsonMapper.builder().build().readTree(body).path("stream").asBoolean(false);
+            if (streaming && body.contains("disconnect-test")) {
+                exchange.getResponseHeaders().set("Content-Type", "text/event-stream");
+                exchange.sendResponseHeaders(200, 0);
+                byte[] chunk = """
+                        data: {"id":"3","model":"test","choices":[{"index":0,"delta":{"role":"assistant","content":"生成中"}}]}
+
+                        """.getBytes(UTF_8);
+                try (var out = exchange.getResponseBody()) {
+                    for (int i = 0; i < 300; i++) {
+                        out.write(chunk);
+                        out.flush();
+                        Thread.sleep(50);
+                    }
+                } catch (IOException e) {
+                    modelDisconnected.countDown();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                return;
+            }
             String response;
             if (!streaming) {
                 response = """
@@ -57,7 +80,9 @@ class ApiTest {
                 response = """
                         data: {"id":"2","model":"test","choices":[{"index":0,"delta":{"role":"assistant","reasoning_content":"查询完成"}}]}
 
-                        data: {"id":"2","model":"test","choices":[{"index":0,"delta":{"content":"推荐宫保鸡丁"},"finish_reason":"stop"}]}
+                        data: {"id":"2","model":"test","choices":[{"index":0,"delta":{"content":"推荐宫保鸡丁"}}]}
+
+                        data: {"id":"2","model":"test","choices":[{"index":0,"delta":{"content":" 19.95元\\n  微辣"},"finish_reason":"stop"}]}
 
                         data: [DONE]
 
@@ -154,7 +179,10 @@ class ApiTest {
         assertTrue(stream.contains("event:tool_calls\ndata: query_dish"), stream);
         assertTrue(stream.contains("event:reasoning_content"), stream);
         assertTrue(stream.contains("event:content\ndata: 推荐宫保鸡丁"), stream);
-        assertEquals(4, get("/agent/messages/" + id).size());
+        assertTrue(stream.contains("event:content\ndata:  19.95元\ndata:   微辣\n\n"), stream);
+        var saved = get("/agent/messages/" + id);
+        assertEquals(4, saved.size());
+        assertEquals("推荐宫保鸡丁 19.95元\n  微辣", saved.get(3).get("content").asString());
         request("PATCH", "/chat/name", "{\"name\":\"测试\",\"chat_id\":" + id + "}", 200);
         String title = request("PATCH", "/chat/generate-and-update-name", "{\"chat_id\":" + id + "}", 200);
         assertTrue(title.contains("今日外卖菜品推荐"));
@@ -162,6 +190,23 @@ class ApiTest {
         assertTrue(get("/chat").isEmpty());
         login("13800001237");
         request("POST", "/agent/chat", msg, 404);
+    }
+
+    @Test
+    void disconnectStopsGeneration() throws Exception {
+        login("13800001240");
+        String id = post("/chat/create", "{\"name\":\"中断测试\"}").get("id").asString();
+        String body = "{\"chat_id\":" + id + ",\"msg\":\"disconnect-test\"}";
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/agent/chat"))
+                .header("Authorization", "Bearer " + token)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofLines());
+        try (var lines = response.body()) {
+            assertEquals("event:content", lines.findFirst().orElseThrow());
+        }
+        assertTrue(modelDisconnected.await(10, TimeUnit.SECONDS));
+        assertTrue(get("/agent/messages/" + id).isEmpty());
     }
 
     @Test
